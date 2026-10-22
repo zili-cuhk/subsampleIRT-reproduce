@@ -4,7 +4,8 @@
 (same generator and seeds as the earlier 2PL Monte Carlo study, using
 `R/irt_2pl_mml_core.R`). `run_feng_cai_repeated.py` runs the official
 modified-EM implementation on them with the authors' published settings and
-writes `output_authors_settings/feng_cai_repeated_results.csv`.
+writes `output_authors_settings/feng_cai_repeated_results.csv` (the saved copy is
+`results/modem/feng_cai_repeated_results.csv`; `analysis/modem_summary.py` gives the table rows).
 
 The official code of Feng and Cai (2026, Behavior Research Methods,
 https://doi.org/10.3758/s13428-026-02996-0) is not redistributed here. Place an

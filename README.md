@@ -46,7 +46,7 @@ use Python 3 with NumPy, pandas, SciPy and Matplotlib.
 | TIMSS reference-country run (Online Resource 1) | `run_timss.R` with `TIMSS_MEANS=reference` | `results/output/timss/G4/`, `G8/` | `timss_reference_diagnostics.py` |
 | TIMSS evaluation-engine timings (Online Resource 1) | `timss/bench_engine.R` (`lsf/timss_bench_G4.lsf`) | — | — |
 | TIMSS mirt comparison | `timss/run_timss_mirt.R` (`lsf/timss_mirt_*.lsf`) | in progress | — |
-| Modified-EM comparison (Online Resource 1) | `modem_bench/` (see its README) | — | — |
+| Modified-EM comparison (Online Resource 1) | `modem_bench/` (see its README) | `results/modem/feng_cai_repeated_results.csv` (complete-response condition) | `modem_summary.py` |
 | Earlier unidimensional 2PL experiments, penalized 3PL and PISA 2022 application (Section 5.5, Online Resource 1) | `legacy_v8/` (see its `README.md` and `RUN_ORDER.md`) | — | `legacy_v8/manuscript/generate_manuscript_assets.R` |
 
 Seeds are set in `studies/config.R` (`study_seed()`), in the TIMSS driver and in
