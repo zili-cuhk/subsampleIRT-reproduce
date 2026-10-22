@@ -1,0 +1,15 @@
+#!/bin/bash
+#BSUB -J studyB_reference[1-2]
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=48]"
+#BSUB -M 48G
+#BSUB -W 24:00
+#BSUB -o logs/studyB_reference_%J_%I.out
+#BSUB -e logs/studyB_reference_%J_%I.err
+# Submit from the package root:  mkdir -p logs && bsub < lsf/studyB_reference.lsf
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+i=${LSB_JOBINDEX:-1}
+Rscript studies/run_studyB.R reference $i

@@ -1,0 +1,15 @@
+#!/bin/bash
+#BSUB -J test_core
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 4:00
+#BSUB -o logs/test_core_%J_%I.out
+#BSUB -e logs/test_core_%J_%I.err
+# Submit from the package root:  mkdir -p logs && bsub < lsf/test_core.lsf
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+i=${LSB_JOBINDEX:-1}
+Rscript tests/test_core.R "${LEGACY_R_DIR:-}"

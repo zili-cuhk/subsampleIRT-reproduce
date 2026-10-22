@@ -1,0 +1,17 @@
+#!/bin/bash
+#BSUB -J modem_complete
+#BSUB -q medium
+#BSUB -n 1
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 12:00
+#BSUB -o logs/modem_complete_%J.out
+#BSUB -e logs/modem_complete_%J.err
+# Modified EM (Feng and Cai) for the complete-data cell with the authors'
+# iteration limits (s1_iter = s2_iter = 100); 30 datasets.
+# Submit from the package root:  PYMOD="<python module>" bsub < lsf/modem_complete.lsf
+module load R/4.5.1
+[ -n "$PYMOD" ] && module load $PYMOD
+cd "$LS_SUBCWD/modem_bench"
+[ -f input/manifest.csv ] || Rscript export_repeated_inputs.R
+CSDA_CELLS=J20_complete CSDA_MAX_NEW_DATASETS=30 python3 run_feng_cai_repeated.py

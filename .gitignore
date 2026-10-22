@@ -1,0 +1,12 @@
+# raw data (not redistributed) and fresh run outputs
+data/
+output/
+logs/
+timss/timss2023_item_meta.csv
+modem_bench/input/
+modem_bench/source/
+modem_bench/output*/
+legacy_v8/baseline_external/source/
+*.Rhistory
+.RData
+__pycache__/

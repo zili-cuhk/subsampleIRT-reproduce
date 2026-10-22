@@ -1,0 +1,14 @@
+#!/bin/bash
+#BSUB -J timss_prep_G8
+#BSUB -q medium
+#BSUB -n 1
+#BSUB -R "span[hosts=1] rusage[mem=48]"
+#BSUB -M 48G
+#BSUB -W 4:00
+#BSUB -o logs/timss_prep_G8_%J.out
+#BSUB -e logs/timss_prep_G8_%J.err
+# Submit from the package root:  mkdir -p logs && bsub < lsf/timss_prep_G8.lsf
+# Expects the unzipped R data files under data/timss/G8/
+module load R/4.5.1
+cd "$LS_SUBCWD"
+Rscript timss/prepare_timss2023.R 8 data/timss/G8
