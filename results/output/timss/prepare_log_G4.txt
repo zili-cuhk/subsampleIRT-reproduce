@@ -1,0 +1,74 @@
+grade 4: 335 scaled one-point items in the metadata (140 MC)
+achievement files found: 63
+  asaaadm8.rdata: skipped (benchmarking or paper)
+  asaadum8.rdata: skipped (benchmarking or paper)
+  asaalbm8.rdata: ALB, 2374 digital students
+  asaarem8.rdata: ARE, 34842 digital students
+  asaarmm8.rdata: ARM, 4855 digital students
+  asaashm8.rdata: skipped (benchmarking or paper)
+  asaausm8.rdata: AUS, 5470 digital students
+  asaazem8.rdata: AZE, 6057 digital students
+  asabflm8.rdata: BFL, 4336 digital students
+  asabfrm8.rdata: BFR, 4875 digital students
+  asabgrm8.rdata: skipped (benchmarking or paper)
+  asabhrm8.rdata: BHR, 5435 digital students
+  asabihm8.rdata: BIH, 3391 digital students
+  asabram8.rdata: BRA, 22130 digital students
+  asacanm8.rdata: CAN, 13716 digital students
+  asachlm8.rdata: CHL, 4537 digital students
+  asacotm8.rdata: skipped (benchmarking or paper)
+  asacqum8.rdata: skipped (benchmarking or paper)
+  asacypm8.rdata: skipped (benchmarking or paper)
+  asaczem8.rdata: CZE, 6822 digital students
+  asadeum8.rdata: DEU, 4442 digital students
+  asadnkm8.rdata: DNK, 5166 digital students
+  asaengm8.rdata: ENG, 4091 digital students
+  asaespm8.rdata: ESP, 10216 digital students
+  asafinm8.rdata: FIN, 5803 digital students
+  asafram8.rdata: FRA, 4739 digital students
+  asageom8.rdata: GEO, 4411 digital students
+  asahkgm8.rdata: HKG, 4141 digital students
+  asahunm8.rdata: HUN, 5241 digital students
+  asairlm8.rdata: IRL, 4750 digital students
+  asairnm8.rdata: skipped (benchmarking or paper)
+  asaitam8.rdata: ITA, 4453 digital students
+  asajorm8.rdata: JOR, 6065 digital students
+  asajpnm8.rdata: JPN, 3875 digital students
+  asakazm8.rdata: KAZ, 6508 digital students
+  asakorm8.rdata: KOR, 4355 digital students
+  asakwtm8.rdata: skipped (benchmarking or paper)
+  asaltum8.rdata: LTU, 4520 digital students
+  asalvam8.rdata: LVA, 4299 digital students
+  asamacm8.rdata: MAC, 5513 digital students
+  asamarm8.rdata: skipped (benchmarking or paper)
+  asamkdm8.rdata: MKD, 4633 digital students
+  asamnem8.rdata: MNE, 4417 digital students
+  asanldm8.rdata: NLD, 3555 digital students
+  asanorm8.rdata: NOR, 5301 digital students
+  asanzlm8.rdata: NZL, 4947 digital students
+  asaomnm8.rdata: OMN, 8068 digital students
+  asapolm8.rdata: POL, 4666 digital students
+  asaprtm8.rdata: PRT, 5214 digital students
+  asaqatm8.rdata: QAT, 6412 digital students
+  asaromm8.rdata: ROM, 3559 digital students
+  asasaum8.rdata: SAU, 5515 digital students
+  asasgpm8.rdata: SGP, 6530 digital students
+  asasrbm8.rdata: SRB, 4349 digital students
+  asasvkm8.rdata: SVK, 4788 digital students
+  asasvnm8.rdata: SVN, 4746 digital students
+  asaswem8.rdata: SWE, 5139 digital students
+  asaturm8.rdata: TUR, 4541 digital students
+  asatwnm8.rdata: TWN, 5308 digital students
+  asausam8.rdata: USA, 9090 digital students
+  asauzbm8.rdata: UZB, 4457 digital students
+  asaxkxm8.rdata: XKX, 4609 digital students
+  asazafm8.rdata: skipped (benchmarking or paper)
+pooled digital students: 321272 in 52 countries
+selected items: 335 (math 174 [MC 62], science 161 [MC 78]); dropped 0
+students removed (no retained response, invalid weight or booklet): 0
+analysis persons: 321272; countries: 52; items: 335 (MC 140); booklets per country: 14-14
+responses per person: median 48, range 1-52; total responses 14849307
+persons per country: min 2374, median 4821, max 34842
+SENWGT total per country: range 500.00-500.00
+domain coverage: math 0.998, science 0.998 of persons
+countries: ALB ARE ARM AUS AZE BFL BFR BHR BIH BRA CAN CHL CZE DEU DNK ENG ESP FIN FRA GEO HKG HUN IRL ITA JOR JPN KAZ KOR LTU LVA MAC MKD MNE NLD NOR NZL OMN POL PRT QAT ROM SAU SGP SRB SVK SVN SWE TUR TWN USA UZB XKX

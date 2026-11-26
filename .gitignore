@@ -1,6 +1,6 @@
 # raw data (not redistributed) and fresh run outputs
 data/
-output/
+/output/
 logs/
 timss/timss2023_item_meta.csv
 modem_bench/input/

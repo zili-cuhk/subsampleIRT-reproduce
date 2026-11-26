@@ -1,0 +1,58 @@
+grade 8: 387 scaled one-point items in the metadata (133 MC)
+achievement files found: 47
+  bsaaadm8.rdata: skipped (benchmarking or paper)
+  bsaadum8.rdata: skipped (benchmarking or paper)
+  bsaarem8.rdata: ARE, 32740 digital students
+  bsaashm8.rdata: skipped (benchmarking or paper)
+  bsaausm8.rdata: AUS, 8442 digital students
+  bsaautm8.rdata: AUT, 4639 digital students
+  bsaazem8.rdata: AZE, 6174 digital students
+  bsabhrm8.rdata: BHR, 5168 digital students
+  bsabram8.rdata: BRA, 22770 digital students
+  bsachlm8.rdata: CHL, 4478 digital students
+  bsacivm8.rdata: skipped (benchmarking or paper)
+  bsacypm8.rdata: CYP, 4200 digital students
+  bsaczem8.rdata: CZE, 8110 digital students
+  bsaengm8.rdata: ENG, 4239 digital students
+  bsafinm8.rdata: FIN, 5880 digital students
+  bsafram8.rdata: FRA, 4511 digital students
+  bsageom8.rdata: GEO, 4872 digital students
+  bsahkgm8.rdata: HKG, 4463 digital students
+  bsahunm8.rdata: HUN, 5426 digital students
+  bsairlm8.rdata: IRL, 5090 digital students
+  bsairnm8.rdata: skipped (benchmarking or paper)
+  bsaisrm8.rdata: ISR, 5198 digital students
+  bsaitam8.rdata: ITA, 4591 digital students
+  bsajorm8.rdata: JOR, 6962 digital students
+  bsajpnm8.rdata: JPN, 3905 digital students
+  bsakazm8.rdata: KAZ, 6362 digital students
+  bsakorm8.rdata: KOR, 4257 digital students
+  bsakwtm8.rdata: skipped (benchmarking or paper)
+  bsaltum8.rdata: LTU, 5421 digital students
+  bsamarm8.rdata: MAR, 8745 digital students
+  bsamltm8.rdata: MLT, 3994 digital students
+  bsamysm8.rdata: MYS, 8780 digital students
+  bsanorm8.rdata: NOR, 6324 digital students
+  bsanzlm8.rdata: NZL, 3930 digital students
+  bsaomnm8.rdata: OMN, 8226 digital students
+  bsaprtm8.rdata: PRT, 5414 digital students
+  bsapsem8.rdata: PSE, 6532 digital students
+  bsaqatm8.rdata: QAT, 4298 digital students
+  bsaromm8.rdata: ROM, 3722 digital students
+  bsasaum8.rdata: SAU, 5882 digital students
+  bsasgpm8.rdata: SGP, 4772 digital students
+  bsaswem8.rdata: SWE, 5082 digital students
+  bsaturm8.rdata: TUR, 4925 digital students
+  bsatwnm8.rdata: TWN, 5543 digital students
+  bsausam8.rdata: USA, 8074 digital students
+  bsauzbm8.rdata: UZB, 4339 digital students
+  bsazafm8.rdata: skipped (benchmarking or paper)
+pooled digital students: 266480 in 40 countries
+selected items: 387 (math 193 [MC 47], science 194 [MC 86]); dropped 0
+students removed (no retained response, invalid weight or booklet): 1
+analysis persons: 266479; countries: 40; items: 387 (MC 133); booklets per country: 14-14
+responses per person: median 54, range 1-60; total responses 14429964
+persons per country: min 3722, median 5183, max 32740
+SENWGT total per country: range 499.96-500.00
+domain coverage: math 0.998, science 0.998 of persons
+countries: ARE AUS AUT AZE BHR BRA CHL CYP CZE ENG FIN FRA GEO HKG HUN IRL ISR ITA JOR JPN KAZ KOR LTU MAR MLT MYS NOR NZL OMN PRT PSE QAT ROM SAU SGP SWE TUR TWN USA UZB

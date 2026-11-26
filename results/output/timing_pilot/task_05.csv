@@ -1,0 +1,2 @@
+"task","D","nodes_per_dim","nodes","N","J","p","seconds_per_evaluation","seconds_score_pass","seconds_per_unit","full_fit_seconds","full_fit_evaluations","full_fit_projected_gradient","blas","host"
+5,2,11,121,1e+05,24,65,0.7404,1.013,3.82438016528926e-09,NA,NA,NA,"/usr/lib64/libopenblas-r0.3.15.so","cdragon304"
