@@ -90,7 +90,8 @@ fams = ["difficulty", "discrimination", "guessing", "correlation", "joint"]
 meths = ["difficulty", "guessing", "correlation", "joint"]
 lines = []
 for (D, des, r), g in L.groupby(["D", "design", "r"], sort=True):
-    lines.append(r"\multicolumn{6}{l}{\emph{$D=" + str(int(D)) + "$, " + des + f", $r={int(r):,}$" + r"}}\\")
+    rlab = f"{int(r):,}".replace(",", "{,}")
+    lines.append(r"\multicolumn{6}{l}{\emph{$D=" + str(int(D)) + "$, " + des + ", $r=" + rlab + "$" + r"}}\\")
     for m in meths:
         gm = g[g.method == m]
         if len(gm) == 0: continue
@@ -166,7 +167,7 @@ for (D, N, eps), g in bd.groupby(["D", "N", "eps"]):
     brow.append(f"{int(D)} & {nfmt(N)} & {eps:.2f} & {ih(o.median_r_hat):,} & {ih(u.median_r_hat):,} & {fmt(100 * (1 - o.median_r_hat / u.median_r_hat))} & {o.tolerance_attained:.3f} & {o.total_coverage:.3f}" + r" \\")
 open(f"{OUT}/tab_studyB.tex", "w").write(r"""\begin{table}[t]
 \centering
-\caption{Study B: two-stage rule for the difficulty target with the worst-item criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005.}
+\caption{Study B: two-stage rule for the difficulty target with the worst-coordinate criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005.}
 \label{tab:studyB}
 \begin{tabular}{rlrrrrrr}
 \toprule
@@ -210,10 +211,10 @@ ts = T[(T.criterion == "mean") & (T.eps == 0.04)].groupby(["D", "N"]).agg(r_hat=
 cg = C.groupby(["D", "N"]).median(numeric_only=True)
 crow = []
 for (D, N), g in cg.iterrows():
-    crow.append(f"{int(D)} & {(11 ** int(D)):,} & {nfmt(N)} & {fmt(g.full_warm)} & {ih(g.passes)} & {fmt(g.sp_point)} & {ih(ts.loc[(D, N), 'r_hat']):,} & {fmt(ts.loc[(D, N), 'sp'])} & {fmt(g.sp_path)}" + r" \\")
+    crow.append(f"{int(D)} & {(11 ** int(D)):,} & {nfmt(N)} & {g.full_warm:,.1f} & {ih(g.passes)} & {fmt(g.sp_point)} & {ih(ts.loc[(D, N), 'r_hat']):,} & {fmt(ts.loc[(D, N), 'sp'])} & {fmt(g.sp_path)}" + r" \\")
 open(f"{OUT}/tab_studyC.tex", "w").write(r"""\begin{table}[t]
 \centering
-\caption{Study C: medians over 20 datasets per row of the elapsed seconds and optimizer evaluations of the warm-started full-data fit, and of speedups relative to it. ``Fixed $r$'': pilot, score pass, probabilities and one difficulty-optimal fit with $r=10{,}000$. ``Two-stage'': the precision rule with the average criterion, $\varepsilon=0.04$ and $r_1=1{,}000$; its time includes the pilot, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance. ``Path'': the six specifications (the design point and five penalty or model variants) fitted on one subsample, including the pilot and score pass, versus the same six fitted to the full data; fits are started from the preceding fit of the same dimension on both sides. $N$ is the generated size; fits use $0.95N$ persons. Times are single 4-core jobs and are implementation-specific.}
+\caption{Study C: medians over 20 datasets per row of the elapsed seconds and optimizer evaluations of the warm-started full-data fit, and of speedups relative to it. ``Fixed $r$'': pilot, score pass, probabilities and one difficulty-optimal fit with $r=10{,}000$, without variance estimation. ``Two-stage'': the two-stage rule with the average criterion, $\varepsilon=0.04$ and $r_1=1{,}000$; its time includes the pilot, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance. ``Path'': the six specifications (the design point and five penalty or model variants) fitted on one subsample, including the pilot and score pass, versus the same six fitted to the full data; fits are started from the preceding fit of the same dimension on both sides. $N$ is the generated size; fits use $0.95N$ persons. Times are single 4-core jobs and are implementation-specific.}
 \label{tab:studyC}
 \begin{tabular}{rrlrrrrrr}
 \toprule

@@ -25,5 +25,6 @@ Order on the cluster (from the package root)
 3. after `full` has finished: `bsub < lsf/timss_rep_G4.lsf` and `bsub < lsf/timss_path_G4.lsf`
 
 Source: TIMSS 2023 International Database, TIMSS & PIRLS International Study
-Center and IEA (https://timss2023.org/data/). Use is subject to the IEA
+Center and IEA, available from the IEA Data Repository
+(https://www.iea.nl/data-tools/repository/timss; user guide at https://timss2023.org/data/). Use is subject to the IEA
 disclosure and copyright statement.

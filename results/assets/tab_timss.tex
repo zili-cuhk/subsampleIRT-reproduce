@@ -1,20 +1,20 @@
 \begin{table}[t]
 \centering
-\caption{TIMSS 2023 grade~4: percentage reduction in mean squared approximation error relative to country-stratified uniform sampling over 30 paired repetitions ($r=30{,}000$; negative values are increases). Entries are geometric means of paired error ratios; the target of each design is in bold. The first row gives the mean squared error of country-stratified uniform sampling, and the last column the reduction for the own target predicted from the pilot before any final draw. The $\rho$ column concerns a single coordinate and its entries are imprecise.}
+\caption{TIMSS 2023 grade~4: percentage reduction in mean squared approximation error relative to country-stratified uniform sampling, $100(1-\bar L_D/\bar L_U)$ with $\bar L$ the mean over 30 paired repetitions of the per-repetition MSE of a parameter family ($r=30{,}000$; negative values are increases). The target of each design is in bold; ``Own\textquoteright\textquoteright\ gives the paired 95\% interval for the own-target reduction, and ``Predicted\textquoteright\textquoteright\ the reduction predicted for it from the pilot before any final draw. The first row gives the mean squared error of country-stratified uniform sampling. The joint target contains the item parameters and the correlation, not the country means; the $\rho$ column concerns a single coordinate. Online Resource 1 gives intervals for all entries.}
 \label{tab:timss}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrrcr}
 \toprule
-Design & $b$ & $a$ & $c$ & $\rho$ & $\mu$ & Joint & Predicted \\
+Design & $b$ & $a$ & $c$ & $\rho$ & $\mu$ & Joint & Own [95\% CI] & Predicted \\
 \midrule
-Stratified MSE & $3.44\times10^{-3}$ & $2.39\times10^{-3}$ & $8.66\times10^{-6}$ & $2.79\times10^{-5}$ & $4.34\times10^{-3}$ & $5.53\times10^{-3}$ & \\
+Stratified MSE & $3.44\times10^{-3}$ & $2.39\times10^{-3}$ & $8.66\times10^{-6}$ & $2.79\times10^{-5}$ & $4.34\times10^{-3}$ & $5.53\times10^{-3}$ & & \\
 \midrule
-Uniform & $-$16 & $-$18 & $-$4 & 17 & $-$10 & $-$17 &  \\
-Difficulty & \textbf{33} & 30 & 33 & 25 & 33 & 31 & 34 \\
-Guessing & $-$2 & 1 & \textbf{58} & 45 & $-$2 & 2 & 61 \\
-Correlation & $-$62 & $-$69 & $-$51 & \textbf{57} & $-$31 & $-$67 & 68 \\
-Country means & 7 & 11 & 33 & 47 & \textbf{42} & 10 & 45 \\
-Joint & 30 & 39 & 38 & $-$32 & 33 & \textbf{36} & 35 \\
+Uniform & $-$16 & $-$18 & $-$4 & 10 & $-$10 & $-$17 &  &  \\
+Difficulty & \textbf{33} & 30 & 34 & 40 & 33 & 31 & [30, 36] & 34 \\
+Guessing & $-$2 & 1 & \textbf{59} & $-$25 & $-$2 & 2 & [55, 62] & 61 \\
+Correlation & $-$63 & $-$69 & $-$50 & \textbf{58} & $-$30 & $-$67 & [32, 83] & 68 \\
+Country means & 7 & 11 & 33 & 58 & \textbf{42} & 10 & [37, 47] & 45 \\
+Joint & 30 & 39 & 39 & 32 & 33 & \textbf{36} & [35, 38] & 35 \\
 \bottomrule
 \end{tabular}%
 }

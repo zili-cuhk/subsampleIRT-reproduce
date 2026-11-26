@@ -13,7 +13,7 @@ rows = [('uniform', 'Uniform'), ('difficulty', 'Difficulty'), ('guessing', 'Gues
         ('correlation', 'Correlation'), ('mean', 'Country means'), ('joint', 'Joint')]
 def ih(x, d=0):  # round half up
     q = 10 ** d; return np.floor(x * q + 0.5) / q
-facts = {}
+facts = {}; allred = {}
 for g in ['G4', 'G8']:
     d = f'{base}/{g}_sumzero'
     S = rds.read_rds(f'{d}/full_summary.rds'); warm = rds.read_rds(f'{d}/full_warm.rds')
@@ -21,11 +21,15 @@ for g in ['G4', 'G8']:
     L = pd.concat([r['loss'] for r in reps]); I = pd.concat([r['inference'] for r in reps])
     W = L.pivot_table(index=['rep', 'method'], columns='family', values='mse').reset_index()
     ref = W[W.method == 'stratified_uniform'].set_index('rep')[fams]
-    red, lo, hi = {}, {}, {}
+    red, lo, hi, geo = {}, {}, {}, {}
     for m, _ in rows:
-        X = W[W.method == m].set_index('rep')[fams]; lr = np.log(X / ref)
-        mu = lr.mean(); se = lr.std(ddof=1) / np.sqrt(len(lr)); t = stats.t.ppf(.975, len(lr) - 1)
-        red[m] = 100 * (1 - np.exp(mu)); lo[m] = 100 * (1 - np.exp(mu + t * se)); hi[m] = 100 * (1 - np.exp(mu - t * se))
+        X = W[W.method == m].set_index('rep')[fams]
+        R = X.mean() / ref.mean()                       # ratio of mean losses (arithmetic MSE)
+        lin = (X - ref * R) / ref.mean()                # linearization of the ratio over paired reps
+        se = lin.std(ddof=1) / np.sqrt(len(X)); t = stats.t.ppf(.975, len(X) - 1)
+        red[m] = 100 * (1 - R); lo[m] = 100 * (1 - (R + t * se)); hi[m] = 100 * (1 - (R - t * se))
+        geo[m] = 100 * (1 - np.exp(np.log(X / ref).mean()))
+    allred[g] = (red, lo, hi, geo)
     pl = {k: np.array([r['planning'][k] for r in reps]) for k in reps[0]['planning']}
     pred = {k: float(np.median(100 * (1 - a[:, 0] / a[:, 1]))) for k, a in pl.items()}
     refmse = W[W.method == 'stratified_uniform'][fams].mean()
@@ -34,17 +38,18 @@ for g in ['G4', 'G8']:
     def sci(v):
         m, e = f'{v:.2e}'.split('e'); return f'${m}\\times10^{{{int(e)}}}$'
     lines = [r'\begin{table}[t]', r'\centering',
-             (r'\caption{TIMSS 2023 grade~%s: percentage reduction in mean squared approximation error relative to country-stratified uniform sampling over 30 paired repetitions ($r=30{,}000$; negative values are increases). Entries are geometric means of paired error ratios; the target of each design is in bold. The first row gives the mean squared error of country-stratified uniform sampling, and the last column the reduction for the own target predicted from the pilot before any final draw. The $\rho$ column concerns a single coordinate and its entries are imprecise.}' % g[1:]),
-             r'\label{tab:timss%s}' % ('' if g == 'G4' else '-g8'), r'\resizebox{\textwidth}{!}{%', r'\begin{tabular}{lrrrrrrr}', r'\toprule',
-             'Design & ' + ' & '.join(sym[f] for f in fams) + r' & Predicted \\', r'\midrule',
-             'Stratified MSE & ' + ' & '.join(sci(refmse[f]) for f in fams) + r' & \\', r'\midrule']
+             (r'\caption{TIMSS 2023 grade~%s: percentage reduction in mean squared approximation error relative to country-stratified uniform sampling, $100(1-\bar L_D/\bar L_U)$ with $\bar L$ the mean over 30 paired repetitions of the per-repetition MSE of a parameter family ($r=30{,}000$; negative values are increases). The target of each design is in bold; ``Own\textquoteright\textquoteright\ gives the paired 95\%% interval for the own-target reduction, and ``Predicted\textquoteright\textquoteright\ the reduction predicted for it from the pilot before any final draw. The first row gives the mean squared error of country-stratified uniform sampling. The joint target contains the item parameters and the correlation, not the country means; the $\rho$ column concerns a single coordinate. Online Resource 1 gives intervals for all entries.}' % g[1:]),
+             r'\label{tab:timss%s}' % ('' if g == 'G4' else '-g8'), r'\resizebox{\textwidth}{!}{%', r'\begin{tabular}{lrrrrrrcr}', r'\toprule',
+             'Design & ' + ' & '.join(sym[f] for f in fams) + r' & Own [95\% CI] & Predicted \\', r'\midrule',
+             'Stratified MSE & ' + ' & '.join(sci(refmse[f]) for f in fams) + r' & & \\', r'\midrule']
     for m, lab in rows:
         cells = []
         for f in fams:
             v = f'{ih(red[m][f], 0):.0f}'.replace('-', '$-$')
             cells.append(r'\textbf{%s}' % v if f == m else v)
         p = f'{ih(pred[m], 0):.0f}' if m in pred else ''
-        lines.append(f'{lab} & ' + ' & '.join(cells) + f' & {p} \\\\')
+        ci = f'[{ih(lo[m][m]):.0f}, {ih(hi[m][m]):.0f}]'.replace('-', '$-$') if m in pred else ''
+        lines.append(f'{lab} & ' + ' & '.join(cells) + f' & {ci} & {p} \\\\')
     lines += [r'\bottomrule', r'\end{tabular}%', r'}', r'\end{table}']
     open(f'{A}/tab_timss{"" if g == "G4" else "_g8"}.tex', 'w').write('\n'.join(lines) + '\n')
     # facts
@@ -87,5 +92,31 @@ for g in ['G4', 'G8']:
              strat_cov_range=f'{min(cov["stratified_uniform"][x] for x in ["difficulty","discrimination","guessing","mean"]):.3f}--{max(cov["stratified_uniform"][x] for x in ["difficulty","discrimination","guessing","mean"]):.3f}',
              mean_pred=f'{ih(pred["mean"]):.0f}', mean_real=f'{ih(red["mean"]["mean"]):.0f}')
     facts[g] = f
+    f['own_all_pos'] = all(lo[m][m] > 0 for m in ['difficulty', 'guessing', 'correlation', 'mean', 'joint'])
+    f['corr_own_ci'] = f'{ih(lo["correlation"]["correlation"]):.0f}--{ih(hi["correlation"]["correlation"]):.0f}\\%'
+    f['joint_corr'] = f'{ih(red["joint"]["correlation"]):.0f}'
+    f['joint_corr_ci'] = f'{ih(lo["joint"]["correlation"]):.0f}, {ih(hi["joint"]["correlation"]):.0f}'
+    pc = I.groupby(['method', 'family', 'coord']).c.mean()
+    f['coord_cov_q10'] = '%.2f--%.2f' % (min(pc['joint'][x].quantile(.1) for x in ['difficulty', 'discrimination', 'guessing', 'mean']),
+                                       max(pc['joint'][x].quantile(.1) for x in ['difficulty', 'discrimination', 'guessing', 'mean']))
+    f['strat_mean_cov'] = f'{cov["stratified_uniform","mean"]:.3f}'
+    f['geo_own_range'] = f'{ih(min(geo[m][m] for m in ["difficulty","guessing","correlation","mean","joint"])):.0f}--{ih(max(geo[m][m] for m in ["difficulty","guessing","correlation","mean","joint"])):.0f}\\%'
+    print(g, 'own CIs', {m: (round(lo[m][m], 1), round(hi[m][m], 1)) for m in ['difficulty', 'guessing', 'correlation', 'mean', 'joint']})
     print(g, json.dumps(f, indent=0))
 json.dump(facts, open(f'{A}/timss_facts.json', 'w'), indent=1)
+
+# supplement: intervals for every entry (both grades)
+L = [r'\begin{table}[ht]', r'\centering',
+     r'\caption{TIMSS 2023: percentage reduction in mean squared approximation error relative to country-stratified uniform sampling, with paired 95\% intervals over 30 repetitions (ratio of mean losses; delta method over repetitions). The own target is in bold; ``geometric\textquoteright\textquoteright\ gives the geometric mean of the paired own-target loss ratios, the summary used in an earlier version.}',
+     r'\label{tab:s-timss-ci}', r'\resizebox{\textwidth}{!}{%', r'\begin{tabular}{llcccccc}', r'\toprule',
+     r'Grade & Design & $b$ & $a$ & $c$ & $\rho$ & $\mu$ & Joint \\', r'\midrule']
+for g in ['G4', 'G8']:
+    red, lo, hi, geo = allred[g]
+    for m, lab in rows:
+        cells = [f'{ih(red[m][x]):.0f} [{ih(lo[m][x]):.0f}, {ih(hi[m][x]):.0f}]'.replace('-', '$-$') for x in fams]
+        cells = [r'\textbf{%s}' % c if x == m else c for c, x in zip(cells, fams)]
+        own = f' (geometric {ih(geo[m][m]):.0f})'.replace('-', '$-$') if m != 'uniform' else ''
+        L.append(f'{g[1]} & {lab}{own} & ' + ' & '.join(cells) + r' \\')
+    if g == 'G4': L.append(r'\midrule')
+L += [r'\bottomrule', r'\end{tabular}%', r'}', r'\end{table}']
+open(f'{A}/tab_timss_ci.tex', 'w').write('\n'.join(L) + '\n')

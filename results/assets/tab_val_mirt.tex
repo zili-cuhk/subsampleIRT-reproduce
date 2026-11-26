@@ -1,0 +1,13 @@
+\begin{table}[ht]
+\centering
+\caption{Agreement with mirt 1.48 at common numerical accuracy (first Study~C dataset with $N=10^5$; 95,000 training persons). mirt EM used rectangular quadrature and \texttt{TOL}$\,=10^{-8}$; our fit used a Gauss--Hermite rule; nodes are given as ours / mirt. Differences are the largest absolute differences between the two estimates on the target scale; ``Gap'' is our criterion at mirt\textquoteright s estimate minus its value at our estimate, per person.}
+\label{tab:s-val-mirt}
+\begin{tabular}{rlrrccccc}
+\toprule
+$D$ & Nodes & Iterations & mirt (s) & $|\Delta b|$ & $|\Delta a|$ & $|\Delta c|$ & $|\Delta\rho|$ & Gap\\
+\midrule
+1 & 61 / 101 & 17 & 0.8 & 0.0089 & 0.0080 & 0.0035 & -- & $6.0\times10^{-6}$ \\
+2 & 31$^2$ / 41$^2$ & 48 & 80.4 & 0.0080 & 0.0070 & 0.0032 & 0.0001 & $8.9\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

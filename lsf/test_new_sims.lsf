@@ -1,0 +1,22 @@
+#!/bin/bash
+#BSUB -J test_new_sims
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 4:00
+#BSUB -o logs/test_new_sims_%J.out
+#BSUB -e logs/test_new_sims_%J.err
+# Smoke test of the new scripts on small data (written to output_test/).
+# Run this first; submit the full arrays only if it ends with "ALL TESTS PASSED".
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+set -e
+export TEST=1
+Rscript studies/run_studyA_ext.R 2 1 2      # D = 1, booklet
+Rscript studies/run_studyA_ext.R 3 1 1      # D = 2, complete
+Rscript studies/run_path_reuse.R 4 1        # D = 2
+Rscript studies/summarize_new_sims.R
+ls output_test/summaries
+echo "ALL TESTS PASSED"

@@ -1,0 +1,18 @@
+#!/bin/bash
+#BSUB -J path_reuse[1-30]
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=16]"
+#BSUB -M 16G
+#BSUB -W 24:00
+#BSUB -o logs/path_reuse_%J_%I.out
+#BSUB -e logs/path_reuse_%J_%I.err
+# Accuracy of design reuse along the Study C path (N = 10^5, D = 1, 2, 3;
+# 10 datasets each, 10 draws per dataset). Job i runs line i of
+# lsf/path_reuse_jobs.txt. Submit from the package root:
+#   mkdir -p logs && bsub < lsf/path_reuse.lsf
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+i=${LSB_JOBINDEX:-1}
+Rscript studies/run_path_reuse.R $(sed -n "${i}p" lsf/path_reuse_jobs.txt)

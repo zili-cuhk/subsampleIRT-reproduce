@@ -1,0 +1,22 @@
+\begin{table}[ht]
+\centering
+\caption{Two-stage rule as implemented in Study~C (final sandwich with the stage-one Hessian as bread), $N=10^6$ cells of Study~C, $\varepsilon=0.04$ for difficulty, five datasets per row and 40 nested draw streams per dataset; both criteria use the same stream. ``Coverage'' is the pointwise coverage of conditional 95\% intervals for the full-data estimate, averaged over items and draws (range of dataset averages in brackets); ``All'' is the proportion of draws in which every item was covered. ``Within'' is the proportion of item estimates within $1.96\varepsilon$ of the full-data estimate, and ``All within'' the proportion of draws in which every item was. The last two columns give the median (maximum) over draws of the largest and of the average estimated standard error, divided by $\varepsilon$.}
+\label{tab:s-val-twostage}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrllcccccc}
+\toprule
+$D$ & $r_1$ & Criterion & $\widehat r$ median [range] & Coverage & All & Within & All within & $\max_k\widehat\nu_k/\varepsilon$ & $\bar\nu/\varepsilon$\\
+\midrule
+1 & 1,000 & worst & 30,113 [14,223, 81,894] & 0.941 [0.931, 0.948] & 0.49 & 0.994 & 0.93 & 1.04 (2.55) & 0.65 (1.01) \\
+1 & 1,000 & average & 12,778 [9,076, 17,094] & 0.945 [0.933, 0.954] & 0.54 & 0.950 & 0.57 & 1.62 (3.78) & 0.99 (1.37) \\
+2 & 500 & worst & 49,830 [22,803, 153,555] & 0.946 [0.940, 0.951] & 0.26 & 0.997 & 0.94 & 1.16 (7.73) & 0.58 (1.04) \\
+2 & 500 & average & 15,208 [10,507, 24,365] & 0.946 [0.934, 0.964] & 0.28 & 0.959 & 0.38 & 2.17 (13.65) & 1.05 (1.76) \\
+2 & 1,000 & worst & 43,012 [22,911, 114,486] & 0.949 [0.941, 0.957] & 0.26 & 0.996 & 0.90 & 1.04 (4.86) & 0.56 (0.81) \\
+2 & 1,000 & average & 14,050 [10,959, 20,279] & 0.947 [0.935, 0.958] & 0.28 & 0.954 & 0.31 & 1.86 (8.94) & 0.99 (1.43) \\
+2 & 2,000 & worst & 37,150 [19,978, 73,261] & 0.947 [0.940, 0.963] & 0.27 & 0.993 & 0.84 & 1.01 (2.06) & 0.59 (0.80) \\
+2 & 2,000 & average & 13,369 [11,196, 16,732] & 0.951 [0.945, 0.957] & 0.30 & 0.946 & 0.23 & 1.68 (2.71) & 0.98 (1.08) \\
+3 & 1,000 & worst & 49,285 [27,606, 125,507] & 0.947 [0.944, 0.951] & 0.16 & 0.997 & 0.89 & 1.07 (9.64) & 0.56 (0.81) \\
+3 & 1,000 & average & 14,457 [11,782, 20,910] & 0.946 [0.943, 0.949] & 0.16 & 0.953 & 0.18 & 2.01 (20.25) & 1.01 (1.65) \\
+\bottomrule
+\end{tabular}}
+\end{table}

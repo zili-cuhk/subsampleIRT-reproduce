@@ -1,0 +1,16 @@
+\begin{table}[ht]
+\centering
+\caption{Quadrature refinement at fixed optimizer settings: largest absolute difference (largest root mean square difference over coordinates in parentheses), in units of $10^{-3}$, between the full-data estimates with 11 Gauss--Hermite nodes per dimension and with a finer rule started at the 11-node estimate, on the target scale. Study~A rows use the booklet cells ($N=50{,}000$); the TIMSS row uses the five smallest grade~4 countries (16,754 students, 335 items) with sum-to-zero country means. For comparison, the tolerance in Studies~B and~C is $\varepsilon=0.02$ or $0.04$ ($20$ or $40$ in these units) on the difficulty scale.}
+\label{tab:s-val-quad}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrccccc}
+\toprule
+Data & Nodes & Datasets & $b$ & $a$ & $c$ & $\rho$ & $\mu$\\
+\midrule
+Study~A, $D=1$ & 11 vs 41 & 5 & 1.17 (0.36) & 1.36 (0.43) & 0.04 (0.02) & -- & -- \\
+Study~A, $D=2$ & 11 vs 21 & 5 & 1.22 (0.37) & 1.57 (0.58) & 0.06 (0.02) & 0.08 (0.08) & -- \\
+Study~A, $D=3$ & 11 vs 15 & 5 & 1.33 (0.32) & 1.91 (0.42) & 0.04 (0.01) & 0.10 (0.06) & -- \\
+TIMSS grade 4, 5 countries & 11 vs 21 & 1 & 39.78 (10.66) & 46.41 (12.05) & 1.18 (0.23) & 5.08 (5.08) & 18.25 (9.77) \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[ht]
+\centering
+\caption{Working curvature and normalization ($D=2$, $N=50{,}000$, booklet design, $r_0=2{,}000$, $r=5{,}000$; five datasets per setting, 50 common-seed draws per dataset; mean [range] over datasets). Criterion ratios divide the fixed-normalization criterion $\operatorname{tr}\Sigma_s(\pi)$, evaluated with oracle influence vectors (full-data Hessian at the full-data estimate), by its value at the oracle probabilities; OPG and Hessian designs are computed from the pilot. MSE ratios are ratios of realized target MSEs relative to the full-data estimate: OPG design over stratified uniform, Hessian over OPG design, self-normalized over fixed normalization on the same OPG draws, and the self-normalized estimator with its own trace-optimal design (penalty-centered scores) over the fixed-normalization estimator with the OPG design.}
+\label{tab:s-val-curv}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+& & \multicolumn{3}{c}{Criterion / oracle} & \multicolumn{4}{c}{Realized MSE ratio}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+Setting & Target & OPG & Hessian & Stratified & OPG/stratified & Hessian/OPG & SN/fixed & SN design/fixed\\
+\midrule
+Equal weights & Difficulty & 1.007 [1.004, 1.011] & 1.040 [1.012, 1.087] & 1.33 & 0.77 [0.73, 0.82] & 1.03 [1.00, 1.04] & 1.000 [1.000, 1.001] & 0.99 [0.95, 1.04] \\
+Equal weights & Joint & 1.003 [1.002, 1.003] & 1.040 [1.018, 1.072] & 1.28 & 0.79 [0.75, 0.82] & 1.02 [0.98, 1.05] & 1.000 [0.999, 1.000] & 1.01 [0.89, 1.07] \\
+Log-normal weights & Difficulty & 1.011 [1.007, 1.023] & 1.063 [1.016, 1.181] & 2.16 & 0.47 [0.44, 0.52] & 1.03 [0.87, 1.13] & 1.000 [1.000, 1.001] & 0.99 [0.90, 1.07] \\
+Log-normal weights & Joint & 1.005 [1.004, 1.006] & 1.060 [1.034, 1.112] & 2.08 & 0.49 [0.46, 0.51] & 1.06 [0.95, 1.13] & 1.000 [0.999, 1.000] & 0.98 [0.92, 1.05] \\
+Penalty $\lambda_c=0.020$ & Difficulty & 1.007 [1.005, 1.011] & 1.038 [1.012, 1.076] & 1.35 & 0.75 [0.70, 0.78] & 1.06 [0.99, 1.15] & 1.000 [1.000, 1.000] & 1.01 [0.97, 1.04] \\
+Penalty $\lambda_c=0.020$ & Joint & 1.003 [1.002, 1.003] & 1.022 [1.010, 1.035] & 1.28 & 0.77 [0.73, 0.82] & 1.03 [0.96, 1.13] & 1.000 [0.999, 1.000] & 0.99 [0.94, 1.04] \\
+\bottomrule
+\end{tabular}}
+\end{table}

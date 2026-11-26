@@ -1,0 +1,31 @@
+\begin{table}[ht]
+\centering
+\caption{Stress test ($D=2$, $N=50{,}000$, three booklets, log-normal base weights). Variant (a): item parameters drawn independently for each dataset, 12 items per dimension, normal abilities with correlation 0.5; variant (b): 6 items per dimension, correlation 0.3 and skewed abilities; the sensitivity rows reuse the first 50 datasets of (a) and change one factor at a time. Upper panel: ratio of mean own-target losses, design over stratified uniform sampling, with a 95\% percentile bootstrap interval over datasets in brackets. Lower panel: pointwise coverage of conditional 95\% intervals for the full-data estimate, averaged over coordinates and datasets.}
+\label{tab:s-val-stress}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrcccc}
+\toprule
+Setting & $r$ & Datasets & Difficulty & Guessing & Correlation & Joint\\
+\midrule
+(a) $r_0=2{,}000$, $\underline\pi=0.10/N$ & 5,000 & 100 & 0.54 [0.49, 0.59] & 0.38 [0.33, 0.44] & 0.24 [0.16, 0.35] & 0.52 [0.48, 0.55] \\
+(a) $r_0=2{,}000$, $\underline\pi=0.10/N$ & 10,000 & 100 & 0.48 [0.44, 0.52] & 0.36 [0.32, 0.42] & 0.34 [0.23, 0.49] & 0.50 [0.46, 0.53] \\
+(b) $r_0=2{,}000$, $\underline\pi=0.10/N$ & 5,000 & 100 & 0.54 [0.46, 0.62] & 0.41 [0.34, 0.48] & 0.43 [0.30, 0.62] & 0.52 [0.47, 0.58] \\
+(b) $r_0=2{,}000$, $\underline\pi=0.10/N$ & 10,000 & 100 & 0.51 [0.44, 0.59] & 0.44 [0.36, 0.54] & 0.33 [0.24, 0.46] & 0.50 [0.46, 0.56] \\
+(a) $r_0=1{,}000$ & 5,000 & 50 & 0.56 [0.49, 0.63] & 0.44 [0.36, 0.53] & 0.32 [0.18, 0.57] & 0.54 [0.49, 0.59] \\
+(a) $r_0=5{,}000$ & 5,000 & 50 & 0.46 [0.41, 0.53] & 0.37 [0.31, 0.45] & 0.42 [0.26, 0.65] & 0.51 [0.46, 0.57] \\
+(a) $\underline\pi=0.01/N$ & 5,000 & 50 & 0.54 [0.47, 0.62] & 0.35 [0.29, 0.43] & 0.44 [0.25, 0.80] & 0.51 [0.46, 0.56] \\
+(a) $\underline\pi=0.50/N$ & 5,000 & 50 & 0.53 [0.48, 0.58] & 0.38 [0.31, 0.45] & 0.38 [0.24, 0.58] & 0.55 [0.50, 0.60] \\
+\midrule
+Variant & $r$ & Design & Difficulty & Discrimination & Guessing & Correlation\\
+\midrule
+(a) & 5,000 & joint & 0.951 & 0.954 & 0.953 & 0.960 \\
+(a) & 5,000 & stratified uniform & 0.954 & 0.954 & 0.954 & 0.930 \\
+(a) & 10,000 & joint & 0.948 & 0.957 & 0.956 & 0.950 \\
+(a) & 10,000 & stratified uniform & 0.945 & 0.945 & 0.944 & 0.940 \\
+(b) & 5,000 & joint & 0.946 & 0.965 & 0.968 & 0.940 \\
+(b) & 5,000 & stratified uniform & 0.954 & 0.949 & 0.954 & 0.970 \\
+(b) & 10,000 & joint & 0.953 & 0.949 & 0.948 & 0.940 \\
+(b) & 10,000 & stratified uniform & 0.932 & 0.948 & 0.950 & 0.980 \\
+\bottomrule
+\end{tabular}}
+\end{table}
