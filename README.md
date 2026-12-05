@@ -25,6 +25,7 @@ use Python 3 with NumPy, pandas, SciPy and Matplotlib.
    python3 analysis/make_validation_assets.py  # validation tables (Online Resource 1, Section 6)
    python3 analysis/studyB_simultaneous.py     # Study B simultaneous-attainment table (Online Resource 1)
    python3 analysis/make_round3_assets.py      # variance-estimation cost, joint-target scales, TIMSS variance (Online Resource 1)
+   python3 analysis/make_centering_assets.py   # size of the centering term (Online Resource 1, Section 6.5)
    ```
 
    Outputs go to `results/assets/` (override with `ASSETS_DIR`). The packaged
@@ -54,7 +55,8 @@ use Python 3 with NumPy, pandas, SciPy and Matplotlib.
 | TIMSS mirt comparison (Section 6, Online Resource 1) | `timss/run_timss_mirt.R` (`lsf/timss_mirt_*.lsf`) | `results/mirt/timss_G4/` | `make_mirt_assets.py` |
 | Validation (Section 5.5, Online Resource 1 Section 6): two-stage rule with the reused stage-one Hessian (Table S13), quadrature refinement (S15), OPG versus Hessian curvature and fixed versus self-normalized weights (S16), sensitivity analysis with 95% delta-method intervals (S18), agreement with mirt's criterion (S19) | `validation/run_*.R` (`bash lsf/validation_all.sh` submits all five job arrays) | `results/output/validation/` | `make_validation_assets.py` |
 | Number of draws for the Hessian and cost of variance estimation (Online Resource 1, Section 6.2, Table S14) | `studies/run_variance_timing.R` (`lsf/variance_timing.lsf`, 15 jobs: first five datasets with N = 10^6 for each D) | `results/output/variance_timing2/`, `summaries/variance_timing_*.csv` | `make_round3_assets.py` |
-| Scales of the joint target (Online Resource 1, Section 6.5, Table S17) | `studies/run_joint_scales.R` (`lsf/joint_scales.lsf`, 6 jobs) | `results/output/joint_scales/`, `summaries/joint_scales.csv` | `make_round3_assets.py` |
+| Size of the centering term (Section 5.5; Online Resource 1, Section 6.5) | `validation/run_centering.R` (`lsf/val_centering.lsf`, 40 jobs: first five datasets of every Study A setting and cell 4 with both penalty strengths multiplied by 10 and 100; `lsf/val_centering_timss.lsf`: TIMSS grade 4); `validation/summarize_centering.R` prints a summary on the cluster | `results/output/validation/centering/` | `make_centering_assets.py` |
+| Scales of the joint target (Online Resource 1, Section 6.6, Table S17) | `studies/run_joint_scales.R` (`lsf/joint_scales.lsf`, 6 jobs) | `results/output/joint_scales/`, `summaries/joint_scales.csv` | `make_round3_assets.py` |
 | Modified-EM comparison (Online Resource 1) | `modem_bench/` (see its README) | `results/modem/feng_cai_repeated_results.csv` (complete-response condition) | `modem_summary.py` |
 | Earlier unidimensional 2PL experiments, penalized 3PL and PISA 2022 application (Section 5.5, Online Resource 1) | `legacy_v8/` (see its `README.md` and `RUN_ORDER.md`) | — | `legacy_v8/manuscript/generate_manuscript_assets.R` |
 

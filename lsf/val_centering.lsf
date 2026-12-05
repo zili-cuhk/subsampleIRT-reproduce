@@ -1,0 +1,19 @@
+#!/bin/bash
+#BSUB -J val_centering[1-40]
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 4:00
+#BSUB -o logs/val_centering_%J_%I.out
+#BSUB -e logs/val_centering_%J_%I.err
+# Size of the centering term: Study A data, first five datasets of every cell
+# (lines 1-30) and cell 4 with both penalty strengths multiplied by 10 and 100
+# (lines 31-40). Needs the Study A outputs. Job i runs line i of
+# lsf/val_centering_jobs.txt. Submit from the package root:
+#   mkdir -p logs && bsub < lsf/val_centering.lsf
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+i=${LSB_JOBINDEX:-1}
+Rscript validation/run_centering.R $(sed -n "${i}p" lsf/val_centering_jobs.txt)

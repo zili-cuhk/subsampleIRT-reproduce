@@ -1,0 +1,17 @@
+#!/bin/bash
+#BSUB -J val_centering_timss
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=32]"
+#BSUB -M 32G
+#BSUB -W 4:00
+#BSUB -o logs/val_centering_timss_%J.out
+#BSUB -e logs/val_centering_timss_%J.err
+# Size of the centering term in the TIMSS grade 4 application (forward-difference
+# Hessian at the full-data estimate, about one hour). Needs
+# output/timss/G4_sumzero/full_warm.rds. Submit from the package root:
+#   mkdir -p logs && bsub < lsf/val_centering_timss.lsf
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+Rscript validation/run_centering.R timss 4

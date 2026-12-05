@@ -1,0 +1,52 @@
+{
+  "all_converged_no_contacts": true,
+  "score_identity_max": 1.0843484510495924e-05,
+  "hessian_min_eig": 0.0012993494043304814,
+  "grad_norm_studyA": [
+    0.0038935662666827004,
+    0.007582955417274838
+  ],
+  "grad_norm_timss": 0.017727226199086912,
+  "share_max_studyA": 0.0001770529010285505,
+  "share_max_timss": 0.0003179304435934562,
+  "share_max_at": {
+    "studyA": [
+      "guessing",
+      "optimal"
+    ],
+    "timss": [
+      "guessing",
+      "optimal"
+    ]
+  },
+  "coord_share_max_pct": {
+    "studyA": 0.04847131295404414,
+    "timss": 0.23483271559327817
+  },
+  "se_change_max_pct": {
+    "studyA": 0.024244470543011154,
+    "timss": 0.11762356233924187
+  },
+  "predicted_change_max_pp": {
+    "studyA": 0.004348141973892439,
+    "timss": 0.007585495893884797
+  },
+  "multiplier_10": {
+    "grad_norm": [
+      0.028187351798025437,
+      0.02999220416506047
+    ],
+    "share_max": 0.0019318467939088636,
+    "se_change_max_pct": 0.428556411836567,
+    "predicted_change_max_pp": 0.03344208464166343
+  },
+  "multiplier_100": {
+    "grad_norm": [
+      0.043795108172754595,
+      0.046939129968706785
+    ],
+    "share_max": 0.00448941756826305,
+    "se_change_max_pct": 0.8504599281597747,
+    "predicted_change_max_pp": 0.0751940459208349
+  }
+}
