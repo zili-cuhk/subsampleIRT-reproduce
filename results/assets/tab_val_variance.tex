@@ -1,0 +1,38 @@
+\begin{table}[ht]
+\centering
+\caption{Variance estimation for the fixed-size procedure ($N=10^6$, $r=10{,}000$; first five Study~C datasets per $D$). Top: median seconds of the fixed-size fit and of the sandwich covariance with a central-difference Hessian on the first $r_h$ draws or on all draws, including the scores on all draws. Bottom: number of Hessians on $r_h$ draws with a non-positive eigenvalue, out of five, and, by parameter family, the percentage of standard errors within 20\% of those from the Hessian on all draws, with the smallest and largest ratio in brackets.}
+\label{tab:s-val-variance}
+\begin{tabular}{rrrrrrr}
+\toprule
+ & & & \multicolumn{4}{c}{Covariance, Hessian on $r_h$ draws}\\
+\cmidrule(lr){4-7}
+$D$ & $p$ & Fit & 1,000 & 2,000 & 5,000 & 10,000 (all)\\
+\midrule
+1 & 32 & 0.47 & 0.20 & 0.32 & 0.61 & 1.08 \\
+2 & 65 & 2.51 & 1.17 & 1.97 & 4.64 & 9.24 \\
+3 & 99 & 32.4 & 16.4 & 30.0 & 73.1 & 152.2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2ex}
+\begin{tabular}{@{}c@{}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrcccc}
+\toprule
+$D$ & $r_h$ & Indefinite & Difficulty & Discrimination & Guessing & Correlation\\
+\midrule
+1 & 1,000 & 1 & 78 [0.84, 64.2] & 62 [0.65, 37.3] & 38 [0.61, 236.0] & -- \\
+1 & 2,000 & 1 & 90 [0.83, 3.93] & 82 [0.70, 3.52] & 50 [0.76, 14.7] & -- \\
+1 & 5,000 & 0 & 100 [0.86, 1.17] & 97 [0.77, 1.25] & 78 [0.80, 1.43] & -- \\
+\addlinespace
+2 & 1,000 & 1 & 80 [0.65, 10.8] & 69 [0.72, 10.3] & 38 [0.66, 73.5] & 100 [1.01, 1.05] \\
+2 & 2,000 & 0 & 91 [0.89, 8.82] & 82 [0.79, 9.23] & 39 [0.68, 25.3] & 100 [1.00, 1.03] \\
+2 & 5,000 & 0 & 98 [0.92, 2.22] & 98 [0.84, 2.31] & 75 [0.78, 5.65] & 100 [0.99, 1.02] \\
+\addlinespace
+3 & 1,000 & 1 & 82 [0.82, 23.5] & 67 [0.68, 12.8] & 46 [0.66, 66.8] & 100 [0.99, 1.12] \\
+3 & 2,000 & 0 & 91 [0.86, 4.08] & 86 [0.73, 2.67] & 45 [0.70, 11.1] & 100 [0.96, 1.07] \\
+3 & 5,000 & 0 & 99 [0.91, 1.24] & 99 [0.84, 1.23] & 75 [0.74, 1.86] & 100 [0.98, 1.04] \\
+\bottomrule
+\end{tabular}}
+\end{tabular}
+\end{table}

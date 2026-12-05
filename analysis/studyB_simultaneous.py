@@ -1,23 +1,21 @@
 """Study B: simultaneous attainment and the largest estimated standard error
-(rows of Table s-studyB-simul in Online Resource 1)."""
+(rows of Table s-studyB-simul in Online Resource 1). Attainment is relative to
+the average of the reference fits (analysis/studyB_reference.py)."""
 import glob, os, sys
 import numpy as np, pandas as pd
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.environ.get("RESULTS_DIR", os.path.join(_ROOT, "results"))
 ASSETS = os.environ.get("ASSETS_DIR", os.path.join(_ROOT, "results", "assets"))
 sys.path.insert(0, os.path.join(_ROOT, "analysis"))
-from rds import read_rds
+from studyB_reference import item_rows
 
-rows = []
-for f in sorted(glob.glob(f"{RES}/output/studyB/cell_*/rep_*.rds")):
-    x = read_rds(f); c = x["cell"].iloc[0]; d = x["rows"]
-    d = d[(d.target == "difficulty") & (d.method == "optimal")].copy()
-    d["D"] = int(c.D); d["N"] = int(c.N); d["eps"] = d.epsilon; rows.append(d)
-B = pd.concat(rows)
+B = item_rows(RES)
+B = B[(B.target == "difficulty") & (B.method == "optimal")].copy()
+B["N"] = B.N.astype(int); B["eps"] = B.epsilon
 g = B.groupby(["D", "N", "eps", "rep"])
-per = pd.DataFrame({"all": g.within_tolerance.all(), "marg": g.within_tolerance.mean(),
+per = pd.DataFrame({"all": g.within_avg.all(), "marg": g.within_avg.mean(),
                     "maxse": g.se_sub.max() / g.epsilon.first()}).reset_index()
-pooled = B.groupby(["D", "N", "eps"]).within_tolerance.mean()      # marginal attainment, as in Table 3
+pooled = B.groupby(["D", "N", "eps"]).within_avg.mean()      # marginal attainment, as in Table 5
 lines = []
 for (D, N, eps), x in per.groupby(["D", "N", "eps"]):
     Nl = "$10^5$" if N == 10**5 else "$10^6$"

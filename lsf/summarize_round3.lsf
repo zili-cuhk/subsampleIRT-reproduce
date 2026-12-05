@@ -1,0 +1,15 @@
+#!/bin/bash
+#BSUB -J summarize_round3
+#BSUB -q medium
+#BSUB -n 1
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 4:00
+#BSUB -o logs/summarize_round3_%J.out
+#BSUB -e logs/summarize_round3_%J.err
+# Summaries of the December 2026 computations (output/summaries/*.csv).
+# Submit from the package root after all round-3 jobs have finished:
+#   bsub < lsf/summarize_round3.lsf
+module load R/4.5.1
+cd "$LS_SUBCWD"
+Rscript studies/summarize_round3.R

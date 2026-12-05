@@ -226,14 +226,23 @@ facts["st_contacts"] = str(len(cont)); facts["st_contact_kinds"] = ", ".join(sor
 facts["st_npilot"] = fint((F.kind == "pilot").sum()); facts["st_nfull"] = fint((F.kind == "full").sum()); facts["st_nfinal"] = fint((F.kind == "final").sum())
 facts["st_pg_max"] = sci(F.pg.max())
 p = L.pivot_table(index=["variant", "setting", "r0", "lb", "r", "rep", "family"], columns="method", values="mse").reset_index()
-rng_ = np.random.default_rng(20261023)
+from scipy.stats import t as t_dist
+
+
+def ratio_ci(a, b):
+    """mean(b)/mean(a) with a 95% delta-method t interval, paired by dataset."""
+    a = np.asarray(a, float); b = np.asarray(b, float); n = len(a)
+    R = b.mean() / a.mean(); g = (b - R * a) / a.mean()
+    h = t_dist.ppf(0.975, n - 1) * g.std(ddof=1) / np.sqrt(n)
+    return R, R - h, R + h
+
+
 own = []
 for (v, s, r0, lb, r), g in p.groupby(["variant", "setting", "r0", "lb", "r"]):
     row = dict(variant=v, r0=r0, lb=lb, r=r)
     for tg in ["difficulty", "guessing", "correlation", "joint"]:
         gg = g[g.family == tg]; a = gg[tg].values; b = gg.stratified_uniform.values; n = len(a)
-        bs = [a[i].mean() / b[i].mean() for i in (rng_.integers(0, n, n) for _ in range(4000))]
-        row[tg] = (a.mean() / b.mean(), *np.percentile(bs, [2.5, 97.5]))
+        row[tg] = ratio_ci(b, a)
     row["n"] = n; own.append(row)
 own = pd.DataFrame(own)
 desc = {("a", 2000, 0.10): "(a) $r_0=2{,}000$, $\\underline\\pi=0.10/N$", ("b", 2000, 0.10): "(b) $r_0=2{,}000$, $\\underline\\pi=0.10/N$",
@@ -252,7 +261,7 @@ for (v, r, mth), x in covt.iterrows():
                 " & ".join(f3(x[fm]) for fm in ["difficulty", "discrimination", "guessing", "correlation"]) + r" \\")
 tab = r"""\begin{table}[ht]
 \centering
-\caption{Stress test ($D=2$, $N=50{,}000$, three booklets, log-normal base weights). Variant (a): item parameters drawn independently for each dataset, 12 items per dimension, normal abilities with correlation 0.5; variant (b): 6 items per dimension, correlation 0.3 and skewed abilities; the sensitivity rows reuse the first 50 datasets of (a) and change one factor at a time. Upper panel: ratio of mean own-target losses, design over stratified uniform sampling, with a 95\%% percentile bootstrap interval over datasets in brackets. Lower panel: pointwise coverage of conditional 95\%% intervals for the full-data estimate, averaged over coordinates and datasets.}
+\caption{Sensitivity analysis ($D=2$, $N=50{,}000$, three booklets, log-normal base weights). Variant (a): item parameters drawn independently for each dataset, 12 items per dimension, normal abilities with correlation 0.5; variant (b): 6 items per dimension, correlation 0.3 and skewed abilities; the sensitivity rows reuse the first 50 datasets of (a) and change one factor at a time. Upper panel: ratio of mean losses for the target used to construct each design, relative to stratified uniform sampling, with a 95\%% delta-method interval over datasets in brackets. Lower panel: pointwise coverage of conditional 95\%% intervals for the full-data estimate, averaged over coordinates and datasets.}
 \label{tab:s-val-stress}
 \resizebox{\textwidth}{!}{%%
 \begin{tabular}{lrrcccc}

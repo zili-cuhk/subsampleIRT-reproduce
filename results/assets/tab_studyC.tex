@@ -1,22 +1,22 @@
 \begin{table}[t]
 \centering
-\caption{Study C: medians over 20 datasets per row of the elapsed seconds and optimizer evaluations of the warm-started full-data fit, and of speedups relative to it. ``Fixed $r$'': pilot, score pass, probabilities and one difficulty-optimal fit with $r=10{,}000$, without variance estimation. ``Two-stage'': the two-stage rule with the average criterion, $\varepsilon=0.04$ and $r_1=1{,}000$; its time includes the pilot, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance. ``Path'': the six specifications (the design point and five penalty or model variants) fitted on one subsample, including the pilot and score pass, versus the same six fitted to the full data; fits are started from the preceding fit of the same dimension on both sides. $N$ is the generated size; fits use $0.95N$ persons. Times are single 4-core jobs and are implementation-specific.}
+\caption{Study C: median full-data fitting time and median speedups over 20 datasets per row. The reference is the full-data fit initialized at the preliminary estimate; times are in seconds. ``Fit'' includes preliminary fitting, score pass, probability construction and one difficulty-optimal fit with $r=10{,}000$. ``With intervals'' adds a central-difference Hessian on all 10,000 draws and the scores; their median time, measured on five datasets per $D$, was 1.1, 9.2 and 152 seconds for $D=1,2,3$. The two-stage columns use $r_1=1{,}000$, $\varepsilon=0.04$ and the average or worst-coordinate criterion. Their times include preliminary fitting, score pass, probability construction, both fitting stages, the stage-one sandwich used to determine $\widehat r$ and a final Hessian on all $\widehat r$ draws, whose time is the measured cost per draw multiplied by $\widehat r$. ``Path'' compares six specifications fitted on one subsample, including preliminary fitting and score pass, with the same six fitted to the full data, without variance estimation; in both, each fit starts from the preceding fit of the same dimension. $N$ is the generated size; fits use $0.95N$ persons. Each job uses four cores, and the timings depend on the implementation.}
 \label{tab:studyC}
 \begin{tabular}{rrlrrrrrr}
 \toprule
- & & & \multicolumn{2}{c}{Full-data fit} & \multicolumn{4}{c}{Speedup}\\
-\cmidrule(lr){4-5}\cmidrule(lr){6-9}
-$D$ & Nodes & $N$ & Seconds & Evaluations & Fixed $r$ & $\widehat r$ & Two-stage & Path\\
+ & & & Full-data & \multicolumn{2}{c}{Fixed $r$} & \multicolumn{2}{c}{Two-stage} & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$D$ & Nodes & $N$ & seconds & Fit & With intervals & Average & Worst & Path\\
 \midrule
-1 & 11 & $10^5$ & 3.8 & 29 & 3.6 & 12,911 & 2.6 & 7.0 \\
-1 & 11 & $5\times10^5$ & 18.2 & 29 & 8.5 & 12,627 & 6.8 & 25.0 \\
-1 & 11 & $10^6$ & 37.5 & 30 & 9.8 & 12,752 & 8.5 & 36.7 \\
-2 & 121 & $10^5$ & 23.4 & 33 & 5.6 & 13,931 & 3.5 & 8.4 \\
-2 & 121 & $5\times10^5$ & 103.9 & 32 & 11.9 & 13,019 & 9.1 & 29.1 \\
-2 & 121 & $10^6$ & 204.6 & 33 & 14.7 & 13,319 & 12.6 & 44.5 \\
-3 & 1,331 & $10^5$ & 266.6 & 39 & 5.6 & 14,060 & 3.2 & 8.4 \\
-3 & 1,331 & $5\times10^5$ & 1,390.6 & 39 & 15.7 & 15,355 & 11.2 & 33.6 \\
-3 & 1,331 & $10^6$ & 2,867.3 & 39 & 20.4 & 13,962 & 17.2 & 53.0 \\
+1 & 11 & $10^5$ & 3.8 & 3.6 & 1.8 & 1.3 & 0.8 & 7.0 \\
+1 & 11 & $5\times10^5$ & 18.2 & 8.5 & 5.6 & 4.7 & 2.9 & 25.0 \\
+1 & 11 & $10^6$ & 37.5 & 9.8 & 7.5 & 6.5 & 4.4 & 36.7 \\
+2 & 121 & $10^5$ & 23.4 & 5.6 & 1.7 & 1.2 & 0.5 & 8.4 \\
+2 & 121 & $5\times10^5$ & 103.9 & 11.9 & 5.8 & 4.5 & 2.0 & 29.1 \\
+2 & 121 & $10^6$ & 204.6 & 14.7 & 8.8 & 7.2 & 3.6 & 44.5 \\
+3 & 1,331 & $10^5$ & 266.6 & 5.6 & 1.3 & 0.9 & 0.3 & 8.4 \\
+3 & 1,331 & $5\times10^5$ & 1,390.6 & 15.7 & 5.7 & 3.9 & 1.3 & 33.6 \\
+3 & 1,331 & $10^6$ & 2,867.3 & 20.4 & 9.7 & 7.3 & 3.0 & 53.0 \\
 \bottomrule
 \end{tabular}
 \end{table}

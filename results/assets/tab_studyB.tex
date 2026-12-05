@@ -1,19 +1,19 @@
 \begin{table}[t]
 \centering
-\caption{Study B: two-stage rule for the difficulty target with the worst-coordinate criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005.}
+\caption{Study B: two-stage rule for the difficulty target with the worst-coordinate criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, approximated by the average of five reference fits, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005. $^\dagger$: the selected size exceeds $N$, so a full-data fit is preferable.}
 \label{tab:studyB}
 \begin{tabular}{rlrrrrrr}
 \toprule
 $D$ & $N$ & $\varepsilon$ & $\widehat r_{\mathrm{opt}}$ & $\widehat r_{\mathrm{unif}}$ & Saving (\%) & Attainment & Total coverage\\
 \midrule
-1 & $10^5$ & 0.02 & 118,089 & 245,337 & 51.9 & 0.933 & 0.946 \\
-1 & $10^5$ & 0.04 & 30,679 & 59,847 & 48.7 & 0.983 & 0.947 \\
-1 & $10^6$ & 0.02 & 123,537 & 227,035 & 45.6 & 0.990 & 0.950 \\
-1 & $10^6$ & 0.04 & 29,574 & 59,135 & 50.0 & 0.990 & 0.954 \\
-2 & $10^5$ & 0.02 & 164,624 & 282,011 & 41.6 & 0.947 & 0.947 \\
-2 & $10^5$ & 0.04 & 41,498 & 71,796 & 42.2 & 0.983 & 0.948 \\
-2 & $10^6$ & 0.02 & 171,176 & 313,253 & 45.4 & 0.994 & 0.948 \\
-2 & $10^6$ & 0.04 & 43,559 & 70,302 & 38.0 & 0.994 & 0.948 \\
+1 & $10^5$ & 0.02 & 118,089$^\dagger$ & 245,337$^\dagger$ & 51.9 & 0.933 & 0.947 \\
+1 & $10^5$ & 0.04 & 30,679 & 59,847 & 48.7 & 0.982 & 0.946 \\
+1 & $10^6$ & 0.02 & 123,537 & 227,035 & 45.6 & 0.991 & 0.953 \\
+1 & $10^6$ & 0.04 & 29,574 & 59,135 & 50.0 & 0.992 & 0.957 \\
+2 & $10^5$ & 0.02 & 164,624$^\dagger$ & 282,011$^\dagger$ & 41.6 & 0.947 & 0.949 \\
+2 & $10^5$ & 0.04 & 41,498 & 71,796 & 42.2 & 0.983 & 0.950 \\
+2 & $10^6$ & 0.02 & 171,176 & 313,253 & 45.4 & 0.995 & 0.952 \\
+2 & $10^6$ & 0.04 & 43,559 & 70,302 & 38.0 & 0.994 & 0.949 \\
 \bottomrule
 \end{tabular}
 \end{table}

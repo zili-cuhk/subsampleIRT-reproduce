@@ -1,0 +1,25 @@
+#!/bin/bash
+#BSUB -J test_round3
+#BSUB -q medium
+#BSUB -n 4
+#BSUB -R "span[hosts=1] rusage[mem=8]"
+#BSUB -M 8G
+#BSUB -W 4:00
+#BSUB -o logs/test_round3_%J.out
+#BSUB -e logs/test_round3_%J.err
+# Smoke test of the December 2026 scripts on small data (written to
+# output_test/). Submit the full jobs only if it ends with "ALL TESTS PASSED".
+module load R/4.5.1
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+cd "$LS_SUBCWD"
+set -e
+export TEST=1
+Rscript studies/run_variance_timing.R 6 1          # D = 2
+Rscript studies/run_variance_timing.R 9 1          # D = 3
+Rscript studies/run_joint_scales.R 2 1 2           # D = 1, booklet
+Rscript studies/run_joint_scales.R 3 1 1           # D = 2, complete
+Rscript studies/run_studyB_reference_extra.R 1 2   # D = 1, N = 20,000
+Rscript -e 'invisible(parse("timss/run_timss_variance_timing.R")); cat("TIMSS script parses\n")'
+Rscript studies/summarize_round3.R
+ls output_test/summaries
+echo "ALL TESTS PASSED"

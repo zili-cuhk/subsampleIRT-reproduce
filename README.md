@@ -18,12 +18,13 @@ use Python 3 with NumPy, pandas, SciPy and Matplotlib.
 1. **Regenerate the tables from the saved results** (minutes, no cluster):
 
    ```sh
-   python3 analysis/make_assets.py        # Study A-C tables, Figure 1, facts.json
+   python3 analysis/make_assets.py        # Study A-C tables, Figures 1 and S1, facts.json
    python3 analysis/make_mirt_assets.py   # mirt comparison (Online Resource 1)
    python3 analysis/make_timss_assets.py  # TIMSS tables (needs timss/timss2023_item_meta.csv, see below)
    python3 analysis/studyC_checks.py      # Study C numbers quoted in the text
    python3 analysis/make_validation_assets.py  # validation tables (Online Resource 1, Section 6)
    python3 analysis/studyB_simultaneous.py     # Study B simultaneous-attainment table (Online Resource 1)
+   python3 analysis/make_round3_assets.py      # variance-estimation cost, joint-target scales, TIMSS variance (Online Resource 1)
    ```
 
    Outputs go to `results/assets/` (override with `ASSETS_DIR`). The packaged
@@ -40,19 +41,26 @@ use Python 3 with NumPy, pandas, SciPy and Matplotlib.
 |---|---|---|---|
 | Self-test of the core (Online Resource 1, Section 1) | `tests/test_core.R` (`lsf/test_core.lsf`; set `LEGACY_R_DIR=legacy_v8/R` for the D = 1 check against the earlier implementation) | — | — |
 | Timing pilot used to fix the protocol | `studies/run_timing_pilot.R` | `results/output/timing_pilot/` | — |
-| Study A: Tables 1, 2 and 4, cross-target and predicted-saving tables | `studies/run_studyA.R` (`lsf/studyA.lsf`), then `Rscript studies/summarize_studies.R A` | `results/output/studyA/`, `results/output/summaries/studyA_*.csv` | `make_assets.py` |
-| Study B: Table 5 | `studies/run_studyB.R` (`lsf/studyB_reference.lsf` first, then `lsf/studyB.lsf`), `summarize_studies.R B` | `results/output/studyB/`, `summaries/studyB.csv` | `make_assets.py`, `studyB_simultaneous.py` |
-| Study C: Table 6, Figure 2, two-stage table, path and selection results | `studies/run_studyC.R`, `studies/run_studyC_twostage.R` (`lsf/studyC*.lsf`), `summarize_studies.R C` | `results/output/studyC*/`, `summaries/studyC_*.csv` | `make_assets.py`, `studyC_checks.py` |
-| Study A extension: Table 3, Online Resource 1 Tables S7-S9 (target-agnostic A- and L-optimal designs; coverage and weights under every design) | `studies/run_studyA_ext.R` (`lsf/studyA_ext.lsf`, 120 jobs; reuses the Study A full-data and preliminary estimates and checks the reproduced losses), then `Rscript studies/summarize_new_sims.R` | `results/output/studyA_ext/`, `summaries/studyA_ext_*.csv` | — |
-| Design reuse along the Study C path: Online Resource 1 Table S10 | `studies/run_path_reuse.R` (`lsf/path_reuse.lsf`, 30 jobs), then `summarize_new_sims.R` | `results/output/path_reuse/`, `summaries/path_reuse_*.csv` | — |
-| mirt comparison (Section 5.4, Online Resource 1) | `studies/run_studyC_mirt.R` (`lsf/studyC_mirt.lsf`, MH-RM: `lsf/studyC_mirt_mhrm.lsf`), then `Rscript studies/summarize_studyC_mirt.R > results/mirt/studyC_mirt_rows.txt` | `results/mirt/studyC_mirt_rows.txt` | `make_mirt_assets.py` |
-| TIMSS 2023: Table 8 and grade 8 | `timss/prepare_timss2023.R`, `timss/run_timss.R` (`lsf/timss_*`; `lsf/timss_sumzero.sh` submits the reported sum-to-zero analysis) | `results/output/timss/G4_sumzero/`, `G8_sumzero/` | `make_timss_assets.py`, `timss_diagnostics.py` |
+| Study A: Tables 1 and 2 (95% delta-method intervals for the reductions), Figure 1, Online Resource 1 Tables S3-S6 | `studies/run_studyA.R` (`lsf/studyA.lsf`), then `Rscript studies/summarize_studies.R A` | `results/output/studyA/`, `results/output/summaries/studyA_*.csv` | `make_assets.py` |
+| Study B: Table 5 and Online Resource 1 Table S1 (population target approximated by the average of five reference fits) | `studies/run_studyB.R` (`lsf/studyB_reference.lsf` first, then `lsf/studyB.lsf`), `studies/run_studyB_reference_extra.R` (`lsf/studyB_reference_extra.lsf`, reference fits 2-5), `summarize_studies.R B` | `results/output/studyB/` (reference fits `reference_D*.rds`), `summaries/studyB.csv`, `summaries/studyB_reference_*.csv` | `make_assets.py`, `studyB_simultaneous.py` (both through `studyB_reference.py`) |
+| Study C: Table 6, Online Resource 1 Tables S7 and S8 and Figure S1 (speedups with and without variance estimation), path and selection results | `studies/run_studyC.R`, `studies/run_studyC_twostage.R` (`lsf/studyC*.lsf`), `summarize_studies.R C`; variance cost from `studies/run_variance_timing.R` (row below) | `results/output/studyC*/`, `results/output/variance_timing2/`, `summaries/studyC_*.csv` | `make_assets.py`, `studyC_checks.py` |
+| Study A extension: Tables 3 and 4, Online Resource 1 Tables S10 and S11 (target-agnostic A- and L-optimal designs; coverage and weights under every design) | `studies/run_studyA_ext.R` (`lsf/studyA_ext.lsf`, 120 jobs; reuses the Study A full-data and preliminary estimates and checks the reproduced losses), then `Rscript studies/summarize_new_sims.R` | `results/output/studyA_ext/`, `summaries/studyA_ext_*.csv` | — |
+| Design reuse along the Study C path: Online Resource 1 Table S12 | `studies/run_path_reuse.R` (`lsf/path_reuse.lsf`, 30 jobs), then `summarize_new_sims.R` | `results/output/path_reuse/`, `summaries/path_reuse_*.csv` | — |
+| mirt comparison (Section 5.4, Online Resource 1 Table S9) | `studies/run_studyC_mirt.R` (`lsf/studyC_mirt.lsf`, MH-RM: `lsf/studyC_mirt_mhrm.lsf`), then `Rscript studies/summarize_studyC_mirt.R > results/mirt/studyC_mirt_rows.txt` | `results/mirt/studyC_mirt_rows.txt` | `make_mirt_assets.py` |
+| TIMSS 2023: Table 7 and grade 8 | `timss/prepare_timss2023.R`, `timss/run_timss.R` (`lsf/timss_*`; `lsf/timss_sumzero.sh` submits the reported sum-to-zero analysis) | `results/output/timss/G4_sumzero/`, `G8_sumzero/` | `make_timss_assets.py`, `timss_diagnostics.py` |
 | TIMSS reference-country run (Online Resource 1) | `run_timss.R` with `TIMSS_MEANS=reference` | `results/output/timss/G4/`, `G8/` | `timss_reference_diagnostics.py` |
+| TIMSS variance estimation (Online Resource 1, Section 7.3, Table S20) | `timss/run_timss_variance_timing.R 4 1 full` (`lsf/timss_variance_timing.lsf`) | `results/output/timss/G4_sumzero/variance_timing2_001.rds` | `make_round3_assets.py` |
 | TIMSS evaluation-engine timings (Online Resource 1) | `timss/bench_engine.R` (`lsf/timss_bench_G4.lsf`) | — | — |
 | TIMSS mirt comparison (Section 6, Online Resource 1) | `timss/run_timss_mirt.R` (`lsf/timss_mirt_*.lsf`) | `results/mirt/timss_G4/` | `make_mirt_assets.py` |
-| Validation (Section 5.5, Online Resource 1 Section 6): two-stage rule with the reused stage-one Hessian, quadrature refinement, OPG versus Hessian curvature and fixed versus self-normalized weights, stress test, agreement with mirt's criterion | `validation/run_*.R` (`bash lsf/validation_all.sh` submits all five job arrays) | `results/output/validation/` | `make_validation_assets.py` |
+| Validation (Section 5.5, Online Resource 1 Section 6): two-stage rule with the reused stage-one Hessian (Table S13), quadrature refinement (S15), OPG versus Hessian curvature and fixed versus self-normalized weights (S16), sensitivity analysis with 95% delta-method intervals (S18), agreement with mirt's criterion (S19) | `validation/run_*.R` (`bash lsf/validation_all.sh` submits all five job arrays) | `results/output/validation/` | `make_validation_assets.py` |
+| Number of draws for the Hessian and cost of variance estimation (Online Resource 1, Section 6.2, Table S14) | `studies/run_variance_timing.R` (`lsf/variance_timing.lsf`, 15 jobs: first five datasets with N = 10^6 for each D) | `results/output/variance_timing2/`, `summaries/variance_timing_*.csv` | `make_round3_assets.py` |
+| Scales of the joint target (Online Resource 1, Section 6.5, Table S17) | `studies/run_joint_scales.R` (`lsf/joint_scales.lsf`, 6 jobs) | `results/output/joint_scales/`, `summaries/joint_scales.csv` | `make_round3_assets.py` |
 | Modified-EM comparison (Online Resource 1) | `modem_bench/` (see its README) | `results/modem/feng_cai_repeated_results.csv` (complete-response condition) | `modem_summary.py` |
 | Earlier unidimensional 2PL experiments, penalized 3PL and PISA 2022 application (Section 5.5, Online Resource 1) | `legacy_v8/` (see its `README.md` and `RUN_ORDER.md`) | — | `legacy_v8/manuscript/generate_manuscript_assets.R` |
+
+The variance-timing runs (Study C and TIMSS), the joint-scale runs and the additional
+Study B reference fits were submitted together: smoke test `lsf/test_round3.lsf`, then
+`bash lsf/round3_all.sh`; `Rscript studies/summarize_round3.R` writes their summaries.
 
 Seeds are set in `studies/config.R` (`study_seed()`), in the TIMSS driver and in
 the legacy drivers; generating designs, booklets, penalty and optimizer settings

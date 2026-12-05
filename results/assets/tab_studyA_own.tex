@@ -1,24 +1,24 @@
 \begin{table}[t]
 \centering
-\caption{Study A: percentage reduction in the target's own approximation MSE relative to uniform sampling, with the paired 95\% interval for the MSE difference over 200 independent datasets per cell expressed as a percentage of the uniform mean ($N=50{,}000$). Each design is evaluated on the target it was derived for; ``--'' marks a target that does not exist when $D=1$. In the booklet design, form-stratified uniform sampling coincides with uniform sampling because base weights are equal.}
+\caption{Study A: percentage reduction in approximation MSE relative to uniform sampling. Each design is evaluated on the target used to construct it. Brackets give 95\% delta-method intervals for the reduction $100(1-\bar L_D/\bar L_U)$, where $\bar L_D$ and $\bar L_U$ are the mean losses under the design and under uniform sampling over 200 independent datasets per setting ($N=50{,}000$). ``--'' marks a target that is not defined when $D=1$. In the booklet design, form-stratified uniform sampling coincides with uniform sampling because base weights are equal.}
 \label{tab:studyA-own}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrcccc}
 \toprule
 $D$ & Design & $r$ & Difficulty & Guessing & Correlation & Joint\\
 \midrule
-1 & booklet & 5,000 & 28.5 [22.0, 35.0] & 36.8 [25.7, 47.9] & -- & 31.5 [25.8, 37.2] \\
-1 & booklet & 10,000 & 34.5 [27.9, 41.1] & 44.0 [35.4, 52.5] & -- & 28.6 [23.2, 34.1] \\
-1 & complete & 5,000 & 28.0 [19.9, 36.1] & 45.7 [35.6, 55.8] & -- & 26.1 [20.4, 31.8] \\
-1 & complete & 10,000 & 26.8 [18.6, 35.0] & 39.6 [30.4, 48.7] & -- & 24.5 [19.3, 29.8] \\
-2 & booklet & 5,000 & 30.0 [24.6, 35.4] & 34.7 [26.8, 42.7] & 55.7 [35.8, 75.7] & 23.0 [19.1, 27.0] \\
-2 & booklet & 10,000 & 25.6 [21.2, 30.0] & 36.1 [30.0, 42.2] & 55.4 [36.1, 74.7] & 21.0 [17.3, 24.7] \\
-2 & complete & 5,000 & 15.7 [10.9, 20.6] & 38.9 [30.9, 46.9] & 56.2 [36.6, 75.9] & 20.7 [16.9, 24.4] \\
-2 & complete & 10,000 & 15.7 [10.6, 20.7] & 35.8 [28.2, 43.5] & 52.2 [33.2, 71.2] & 18.0 [14.8, 21.2] \\
-3 & booklet & 5,000 & 20.1 [16.1, 24.2] & 34.9 [28.8, 41.1] & 43.9 [31.7, 56.1] & 17.7 [15.0, 20.4] \\
-3 & booklet & 10,000 & 23.6 [19.4, 27.9] & 34.5 [28.6, 40.5] & 34.0 [22.4, 45.6] & 17.9 [15.2, 20.7] \\
-3 & complete & 5,000 & 14.3 [10.8, 17.8] & 31.1 [25.2, 37.1] & 32.1 [21.0, 43.2] & 14.2 [11.5, 16.9] \\
-3 & complete & 10,000 & 14.6 [10.5, 18.6] & 36.3 [30.3, 42.2] & 43.3 [30.3, 56.4] & 16.7 [14.2, 19.3] \\
+1 & booklet & 5,000 & 28.5 [23.5, 33.6] & 36.8 [28.0, 45.6] & -- & 31.5 [27.1, 35.9] \\
+1 & booklet & 10,000 & 34.5 [29.4, 39.6] & 44.0 [37.9, 50.0] & -- & 28.6 [24.3, 33.0] \\
+1 & complete & 5,000 & 28.0 [21.9, 34.2] & 45.7 [39.4, 52.1] & -- & 26.1 [21.5, 30.8] \\
+1 & complete & 10,000 & 26.8 [20.3, 33.3] & 39.6 [33.2, 46.0] & -- & 24.5 [20.2, 28.8] \\
+2 & booklet & 5,000 & 30.0 [25.9, 34.1] & 34.7 [28.7, 40.8] & 55.7 [44.8, 66.7] & 23.0 [19.8, 26.3] \\
+2 & booklet & 10,000 & 25.6 [21.8, 29.3] & 36.1 [31.4, 40.7] & 55.4 [43.7, 67.1] & 21.0 [17.9, 24.2] \\
+2 & complete & 5,000 & 15.7 [11.4, 20.1] & 38.9 [33.1, 44.7] & 56.2 [44.9, 67.6] & 20.7 [17.5, 23.9] \\
+2 & complete & 10,000 & 15.7 [11.3, 20.1] & 35.8 [30.3, 41.3] & 52.2 [41.3, 63.1] & 18.0 [15.2, 20.8] \\
+3 & booklet & 5,000 & 20.1 [16.6, 23.7] & 34.9 [30.2, 39.7] & 43.9 [35.8, 51.9] & 17.7 [15.3, 20.1] \\
+3 & booklet & 10,000 & 23.6 [20.1, 27.2] & 34.5 [29.9, 39.1] & 34.0 [25.2, 42.7] & 17.9 [15.4, 20.4] \\
+3 & complete & 5,000 & 14.3 [11.2, 17.5] & 31.1 [26.5, 35.7] & 32.1 [23.5, 40.8] & 14.2 [11.8, 16.7] \\
+3 & complete & 10,000 & 14.6 [10.9, 18.2] & 36.3 [31.8, 40.8] & 43.3 [34.7, 52.0] & 16.7 [14.4, 19.1] \\
 \bottomrule
 \end{tabular}}
 \end{table}

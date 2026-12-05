@@ -9,6 +9,7 @@ _sys.path.insert(0, _os.path.join(_ROOT, "analysis"))
 import glob, json, sys
 import numpy as np, pandas as pd
 from rds import read_rds
+from scipy.stats import t as t_dist
 import matplotlib
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
@@ -26,11 +27,35 @@ def nfmt(n): return {1e5: "$10^5$", 5e5: "$5\\times10^5$", 1e6: "$10^6$"}[float(
 
 # ---------------------------------------------------------------- Study A
 L = pd.read_csv(f"{S}/studyA_loss.csv")
-ref = L[L.method.isin(["uniform"])][["D", "design", "r", "family", "mean_mse"]].rename(columns={"mean_mse": "ref"})
-L = L.merge(ref, on=["D", "design", "r", "family"])
 L["red"] = L.reduction_vs_reference_pct
-L["red_lo"] = 100 * L.diff_lo / L.ref
-L["red_hi"] = 100 * L.diff_hi / L.ref
+L["r"] = L.r.astype(int); L["D"] = L.D.astype(int)
+
+
+def ratio_ci(a, b):
+    """mean(b)/mean(a) with a 95% delta-method t interval, paired by dataset."""
+    a = np.asarray(a, float); b = np.asarray(b, float); n = len(a)
+    R = b.mean() / a.mean(); g = (b - R * a) / a.mean()
+    h = t_dist.ppf(0.975, n - 1) * g.std(ddof=1) / np.sqrt(n)
+    return R, R - h, R + h
+
+
+# 95% delta-method intervals for the reduction 100(1 - mean L_D / mean L_U) over the datasets
+_A = []
+for f in sorted(glob.glob(RES + "/output/studyA/cell_*/rep_*.rds")):
+    x = read_rds(f); lo = x["loss"].copy()
+    lo["D"] = int(x["cell"]["D"][0]); lo["design"] = str(x["cell"]["design"][0]); _A.append(lo)
+_A = pd.concat(_A, ignore_index=True)
+_ci = []
+for (D, des, r, fam), g in _A.groupby(["D", "design", "r", "family"]):
+    w = g.pivot_table(index="rep", columns="method", values="mse")
+    for m in w.columns:
+        if m == "uniform": continue
+        R, lo_, hi_ = ratio_ci(w["uniform"], w[m])
+        _ci.append(dict(D=int(D), design=des, r=int(r), family=fam, method=m,
+                        red_lo=100 * (1 - hi_), red_hi=100 * (1 - lo_), red_check=100 * (1 - R)))
+L = L.merge(pd.DataFrame(_ci), on=["D", "design", "r", "family", "method"], how="left")
+_k = L.red_check.notna()
+assert np.allclose(L.red[_k], L.red_check[_k], atol=1e-6)
 own = {"difficulty": "difficulty", "guessing": "guessing", "correlation": "correlation", "joint": "joint"}
 P = pd.read_csv(f"{S}/studyA_predicted_savings.csv")
 rows = []
@@ -47,7 +72,7 @@ facts["A_own_max"] = {m: float(L[(L.method == m) & (L.family == m)].red.max()) f
 facts["A_own_lo_min"] = {m: float(L[(L.method == m) & (L.family == m)].red_lo.min()) for m in own}
 tab = r"""\begin{table}[t]
 \centering
-\caption{Study A: percentage reduction in the target's own approximation MSE relative to uniform sampling, with the paired 95\% interval for the MSE difference over 200 independent datasets per cell expressed as a percentage of the uniform mean ($N=50{,}000$). Each design is evaluated on the target it was derived for; ``--'' marks a target that does not exist when $D=1$. In the booklet design, form-stratified uniform sampling coincides with uniform sampling because base weights are equal.}
+\caption{Study A: percentage reduction in approximation MSE relative to uniform sampling. Each design is evaluated on the target used to construct it. Brackets give 95\% delta-method intervals for the reduction $100(1-\bar L_D/\bar L_U)$, where $\bar L_D$ and $\bar L_U$ are the mean losses under the design and under uniform sampling over 200 independent datasets per setting ($N=50{,}000$). ``--'' marks a target that is not defined when $D=1$. In the booklet design, form-stratified uniform sampling coincides with uniform sampling because base weights are equal.}
 \label{tab:studyA-own}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrcccc}
@@ -99,11 +124,11 @@ for (D, des, r), g in L.groupby(["D", "design", "r"], sort=True):
         for f in fams:
             x = gm[gm.family == f]
             if len(x) == 0: vals.append("--"); continue
-            x = x.iloc[0]; star = "$^*$" if (x.diff_lo > 0 or x.diff_hi < 0) else ""
+            x = x.iloc[0]; star = "$^*$" if (x.red_lo > 0 or x.red_hi < 0) else ""
             vals.append(fmt(x.red) + star)
         lines.append(f"\\quad {m} & " + " & ".join(vals) + r" \\")
 open(f"{OUT}/tab_studyA_cross.tex", "w").write(r"""\begin{longtable}{lrrrrr}
-\caption{Study A: percentage change in approximation MSE for every design (rows) and target family (columns) relative to uniform sampling; positive values are reductions. $^*$: paired 95\% interval over 200 datasets excludes zero.}\label{tab:s-cross}\\
+\caption{Study A: percentage change in approximation MSE for every design (rows) and target family (columns) relative to uniform sampling; positive values are reductions. $^*$: 95\% delta-method interval for the reduction over 200 datasets excludes zero.}\label{tab:s-cross}\\
 \toprule
 Design & Difficulty & Discrimination & Guessing & Correlation & Joint\\
 \midrule
@@ -160,14 +185,22 @@ facts["A_rho_bias_range"] = [float(bm.min()), float(bm.max())]; facts["A_rho_bia
 
 # ---------------------------------------------------------------- Study B
 B = pd.read_csv(f"{S}/studyB.csv")
+# attainment and total coverage relative to the average of the five reference fits
+from studyB_reference import summary as studyB_average_reference, reference_spread
+BA = studyB_average_reference(RES)
+BA.to_csv(f"{OUT}/studyB_average_reference.csv", index=False)
+reference_spread(RES).to_csv(f"{OUT}/studyB_reference_spread.csv", index=False)
+ba = BA[(BA.target == "difficulty") & (BA.method == "optimal")].set_index(["D", "N", "eps"])
 bd = B[B.target == "difficulty"]
 brow = []
 for (D, N, eps), g in bd.groupby(["D", "N", "eps"]):
     o = g[g.method == "optimal"].iloc[0]; u = g[g.method == "stratified_uniform"].iloc[0]
-    brow.append(f"{int(D)} & {nfmt(N)} & {eps:.2f} & {ih(o.median_r_hat):,} & {ih(u.median_r_hat):,} & {fmt(100 * (1 - o.median_r_hat / u.median_r_hat))} & {o.tolerance_attained:.3f} & {o.total_coverage:.3f}" + r" \\")
+    a = ba.loc[(int(D), float(N), float(eps))]
+    dag = lambda v: f"{ih(v):,}" + (r"$^\dagger$" if v > N else "")
+    brow.append(f"{int(D)} & {nfmt(N)} & {eps:.2f} & {dag(o.median_r_hat)} & {dag(u.median_r_hat)} & {fmt(100 * (1 - o.median_r_hat / u.median_r_hat))} & {a.attainment_avg:.3f} & {a.coverage_avg:.3f}" + r" \\")
 open(f"{OUT}/tab_studyB.tex", "w").write(r"""\begin{table}[t]
 \centering
-\caption{Study B: two-stage rule for the difficulty target with the worst-coordinate criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005.}
+\caption{Study B: two-stage rule for the difficulty target with the worst-coordinate criterion, $r_1=1{,}000$, booklet design, 200 datasets per row. $\widehat r$ is the median selected size under the difficulty-optimal and uniform designs; saving is $1-\widehat r_{\mathrm{opt}}/\widehat r_{\mathrm{unif}}$. Attainment is the average over items of $\Pr(|\widetilde b_j-b_{Q,j}|\leq1.96\varepsilon)$ for the population penalized target, approximated by the average of five reference fits, and total coverage is that of $\widetilde b_j\pm1.96(\widehat\nu_j^2/\widehat r+\widehat\sigma_j^2/N)^{1/2}$, both under the optimal design. Dataset-level MCSEs are at most 0.005. $^\dagger$: the selected size exceeds $N$, so a full-data fit is preferable.}
 \label{tab:studyB}
 \begin{tabular}{rlrrrrrr}
 \toprule
@@ -178,12 +211,14 @@ $D$ & $N$ & $\varepsilon$ & $\widehat r_{\mathrm{opt}}$ & $\widehat r_{\mathrm{u
 \end{tabular}
 \end{table}
 """)
-facts["B_total_cov_range"] = [float(B.total_coverage.min()), float(B.total_coverage.max())]
+facts["B_total_cov_range"] = [float(BA.coverage_avg.min()), float(BA.coverage_avg.max())]
+facts["B_simultaneous_optimal_difficulty"] = {f"D{int(k[0])}_N{int(k[1])}_eps{k[2]}": float(v) for k, v in ba.simultaneous_avg.items()}
+facts["B_first_vs_average_maxdiff"] = {c: float((BA[c + "_first"] - BA[c + "_avg"]).abs().max()) for c in ("attainment", "simultaneous", "coverage")}
 facts["B_mcse_max"] = float(max(B.tolerance_mcse.max(), B.total_coverage_mcse.max()))
 bg = B[B.target == "guessing"]
 facts["B_guess_rhat_opt"] = [float(bg[bg.method == "optimal"].median_r_hat.min()), float(bg[bg.method == "optimal"].median_r_hat.max())]
 facts["B_guess_rhat_unif"] = [float(bg[bg.method == "stratified_uniform"].median_r_hat.min()), float(bg[bg.method == "stratified_uniform"].median_r_hat.max())]
-facts["B_guess_attain_min"] = float(bg.tolerance_attained.min())
+facts["B_guess_attain_min"] = float(BA[BA.target == "guessing"].attainment_avg.min())
 
 # ---------------------------------------------------------------- Study C
 rowsC = []; sel = []; eff = []
@@ -203,53 +238,112 @@ for f in sorted(glob.glob(RES + "/output/studyC/cell_*/rep_*.rds")):
         e = x["efficiency"]; e["D"] = s.D; eff.append(e)
 C = pd.DataFrame(rowsC)
 C["sp_point"] = C.full_warm / C.point_sub; C["sp_path"] = C.full_path / C.sub_path
+# Conditional intervals need a numerical Hessian. Its cost was measured in the
+# variance-timing runs (first five datasets with N = 10^6 for each D; studies/run_variance_timing.R):
+# a central-difference Hessian on all 10,000 draws plus the scores (var_full), and the
+# Hessian time per draw (c_draw), with the scores timed separately on the same datasets.
+_s = lambda v: v[0] if hasattr(v, "__len__") and not isinstance(v, str) else v
+VT = []
+for f in sorted(glob.glob(RES + "/output/variance_timing2/cell_*_rep_*.rds")):
+    x = read_rds(f)
+    VT.append(dict(D=int(_s(x["D"])), r=int(_s(x["r"])), var_full=float(_s(x["variance_full_seconds"])),
+                   scores=float(np.median([float(_s(u["scores_seconds"])) for u in x["sub"]]))))
+VT = pd.DataFrame(VT)
+var_full = VT.groupby("D").var_full.median()
+c_draw = ((VT.var_full - VT.scores) / VT.r).groupby(VT.D).median()
+C["D"] = C.D.astype(int)
+C["sp_int"] = C.full_warm / (C.point_sub + C.D.map(var_full))
 T = pd.concat([read_rds(f) for f in glob.glob(RES + "/output/studyC_twostage/cell_*/rep_*.rds")])
+T["D"] = T.D.astype(int)
 T["total"] = T.pilot_seconds + T.design_seconds + T.stage1_fit + T.stage1_sandwich + T.stage2_fit + T.final_variance
+# the timing runs reused the stage-one Hessian; "recomp" adds a Hessian on all r-hat draws
+T["var_recomp"] = T.final_variance + T.D.map(c_draw) * T.r_hat
+T["total_recomp"] = T.total - T.final_variance + T.var_recomp
 T = T.merge(C[["D", "N", "rep", "full_warm"]], on=["D", "N", "rep"])
 T["sp"] = T.full_warm / T.total
-ts = T[(T.criterion == "mean") & (T.eps == 0.04)].groupby(["D", "N"]).agg(r_hat=("r_hat", "median"), sp=("sp", "median"))
+T["sp_recomp"] = T.full_warm / T.total_recomp
+
+
+def quart(df, col):
+    g = df.groupby(["D", "N"])[col]
+    return pd.DataFrame({"med": g.median(), "q1": g.quantile(0.25), "q3": g.quantile(0.75)})
+
+
 cg = C.groupby(["D", "N"]).median(numeric_only=True)
-crow = []
+QS = {"fit": quart(C, "sp_point"), "int": quart(C, "sp_int"),
+      "avg": quart(T[(T.criterion == "mean") & (T.eps == 0.04)], "sp_recomp"),
+      "max": quart(T[(T.criterion == "max") & (T.eps == 0.04)], "sp_recomp"),
+      "path": quart(C, "sp_path")}
+ts = T[(T.criterion == "mean") & (T.eps == 0.04)].groupby(["D", "N"]).agg(r_hat=("r_hat", "median"), sp=("sp", "median"),
+                                                                         sp_recomp=("sp_recomp", "median"))
+crow, qrow = [], []
 for (D, N), g in cg.iterrows():
-    crow.append(f"{int(D)} & {(11 ** int(D)):,} & {nfmt(N)} & {g.full_warm:,.1f} & {ih(g.passes)} & {fmt(g.sp_point)} & {ih(ts.loc[(D, N), 'r_hat']):,} & {fmt(ts.loc[(D, N), 'sp'])} & {fmt(g.sp_path)}" + r" \\")
+    crow.append(f"{int(D)} & {(11 ** int(D)):,} & {nfmt(N)} & {g.full_warm:,.1f} & " +
+                " & ".join(fmt(QS[k].loc[(D, N), "med"]) for k in QS) + r" \\")
+    qrow.append(f"{int(D)} & {nfmt(N)} & " + " & ".join(
+        f"{fmt(QS[k].loc[(D, N), 'med'])} [{fmt(QS[k].loc[(D, N), 'q1'])}, {fmt(QS[k].loc[(D, N), 'q3'])}]" for k in QS) + r" \\")
 open(f"{OUT}/tab_studyC.tex", "w").write(r"""\begin{table}[t]
 \centering
-\caption{Study C: medians over 20 datasets per row of the elapsed seconds and optimizer evaluations of the warm-started full-data fit, and of speedups relative to it. ``Fixed $r$'': pilot, score pass, probabilities and one difficulty-optimal fit with $r=10{,}000$, without variance estimation. ``Two-stage'': the two-stage rule with the average criterion, $\varepsilon=0.04$ and $r_1=1{,}000$; its time includes the pilot, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance. ``Path'': the six specifications (the design point and five penalty or model variants) fitted on one subsample, including the pilot and score pass, versus the same six fitted to the full data; fits are started from the preceding fit of the same dimension on both sides. $N$ is the generated size; fits use $0.95N$ persons. Times are single 4-core jobs and are implementation-specific.}
+\caption{Study C: median full-data fitting time and median speedups over 20 datasets per row. The reference is the full-data fit initialized at the preliminary estimate; times are in seconds. ``Fit'' includes preliminary fitting, score pass, probability construction and one difficulty-optimal fit with $r=10{,}000$. ``With intervals'' adds a central-difference Hessian on all 10,000 draws and the scores; their median time, measured on five datasets per $D$, was 1.1, 9.2 and 152 seconds for $D=1,2,3$. The two-stage columns use $r_1=1{,}000$, $\varepsilon=0.04$ and the average or worst-coordinate criterion. Their times include preliminary fitting, score pass, probability construction, both fitting stages, the stage-one sandwich used to determine $\widehat r$ and a final Hessian on all $\widehat r$ draws, whose time is the measured cost per draw multiplied by $\widehat r$. ``Path'' compares six specifications fitted on one subsample, including preliminary fitting and score pass, with the same six fitted to the full data, without variance estimation; in both, each fit starts from the preceding fit of the same dimension. $N$ is the generated size; fits use $0.95N$ persons. Each job uses four cores, and the timings depend on the implementation.}
 \label{tab:studyC}
 \begin{tabular}{rrlrrrrrr}
 \toprule
- & & & \multicolumn{2}{c}{Full-data fit} & \multicolumn{4}{c}{Speedup}\\
-\cmidrule(lr){4-5}\cmidrule(lr){6-9}
-$D$ & Nodes & $N$ & Seconds & Evaluations & Fixed $r$ & $\widehat r$ & Two-stage & Path\\
+ & & & Full-data & \multicolumn{2}{c}{Fixed $r$} & \multicolumn{2}{c}{Two-stage} & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$D$ & Nodes & $N$ & seconds & Fit & With intervals & Average & Worst & Path\\
 \midrule
 """ + "\n".join(crow) + r"""
 \bottomrule
 \end{tabular}
 \end{table}
 """)
+open(f"{OUT}/tab_studyC_iqr.tex", "w").write(r"""\begin{table}[ht]
+\centering
+\caption{Study C: medians and interquartile ranges over 20 datasets of the speedups in Table~6 of the main article.}
+\label{tab:s-studyC-iqr}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rlccccc}
+\toprule
+ & & \multicolumn{2}{c}{Fixed $r$} & \multicolumn{2}{c}{Two-stage, $\varepsilon=0.04$} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$D$ & $N$ & Fit & With intervals & Average & Worst & Path\\
+\midrule
+""" + "\n".join(qrow) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+""")
 facts["C_point_max"] = float(cg.sp_point.max()); facts["C_path_max"] = float(cg.sp_path.max())
 facts["C_point_byD_1e6"] = {int(D): float(cg.loc[(D, 1e6)].sp_point) for D in (1, 2, 3)}
+facts["C_int_byD_1e6"] = {int(D): float(QS["int"].loc[(D, 1e6), "med"]) for D in (1, 2, 3)}
 facts["C_path_byD_1e6"] = {int(D): float(cg.loc[(D, 1e6)].sp_path) for D in (1, 2, 3)}
-facts["C_ts_byD_1e6"] = {int(D): float(ts.loc[(D, 1e6)].sp) for D in (1, 2, 3)}
-facts["C_ts_byD_1e5"] = {int(D): float(ts.loc[(D, 1e5)].sp) for D in (1, 2, 3)}
+facts["C_ts_byD_1e6"] = {int(D): float(ts.loc[(D, 1e6)].sp_recomp) for D in (1, 2, 3)}
+facts["C_ts_reused_byD_1e6"] = {int(D): float(ts.loc[(D, 1e6)].sp) for D in (1, 2, 3)}
+facts["C_ts_worst_byD_1e6"] = {int(D): float(QS["max"].loc[(D, 1e6), "med"]) for D in (1, 2, 3)}
+facts["C_ts_byD_1e5"] = {int(D): float(ts.loc[(D, 1e5)].sp_recomp) for D in (1, 2, 3)}
+facts["C_var_full_seconds"] = {int(D): float(v) for D, v in var_full.items()}
+facts["C_hessian_ms_per_draw"] = {int(D): 1000 * float(v) for D, v in c_draw.items()}
+facts["C_iqr_rel_max"] = {k: float(max((QS[k].med - QS[k].q1).div(QS[k].med).max(), (QS[k].q3 - QS[k].med).div(QS[k].med).max()))
+                          for k in QS}
 facts["C_passes_range"] = [float(C.passes.min()), float(C.passes.max())]
 facts["C_score_over_eval"] = None
 
 # two-stage variants (supplement)
-tv = T.groupby(["criterion", "eps", "D", "N"]).agg(r_hat=("r_hat", "median"), s1=("stage1_fit", "median"),
-     sw=("stage1_sandwich", "median"), s2=("stage2_fit", "median"), fv=("final_variance", "median"),
-     tot=("total", "median"), sp=("sp", "median")).reset_index()
-trow = [f"{r.criterion} & {r.eps:.2f} & {int(r.D)} & {nfmt(r.N)} & {ih(r.r_hat):,} & {fmt(r.s2)} & {fmt(r.fv)} & {fmt(r.tot)} & {fmt(r.sp)}" + r" \\" for _, r in tv.iterrows()]
-open(f"{OUT}/tab_studyC_twostage.tex", "w").write(r"""\begin{longtable}{lrrlrrrrr}
-\caption{Study C: two-stage rule by size criterion and tolerance (medians over 20 datasets). Stage-two fit and final-variance seconds are shown separately; the final variance reuses the stage-one Hessian. Total includes the pilot, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance. Speedup is relative to the warm-started full-data fit.}\label{tab:s-twostage}\\
-\toprule
-Criterion & $\varepsilon$ & $D$ & $N$ & $\widehat r$ & Stage 2 (s) & Variance (s) & Total (s) & Speedup\\
+tv = T.groupby(["criterion", "eps", "D", "N"]).agg(r_hat=("r_hat", "median"), s2=("stage2_fit", "median"),
+     fv=("final_variance", "median"), fvr=("var_recomp", "median"), sp=("sp", "median"),
+     spr=("sp_recomp", "median")).reset_index()
+trow = [f"{r.criterion} & {r.eps:.2f} & {int(r.D)} & {nfmt(r.N)} & {ih(r.r_hat):,} & {r.s2:,.1f} & {r.fv:,.1f} & "
+        f"{r.fvr:,.1f} & {fmt(r.sp)} & {fmt(r.spr)}" + r" \\" for _, r in tv.iterrows()]
+_hdr = r"""\toprule
+ & & & & & & \multicolumn{2}{c}{Final variance (s)} & \multicolumn{2}{c}{Speedup}\\
+\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Criterion & $\varepsilon$ & $D$ & $N$ & $\widehat r$ & Stage 2 (s) & Reused & Recomputed & Reused & Recomputed\\
 \midrule
-\endfirsthead
-\toprule
-Criterion & $\varepsilon$ & $D$ & $N$ & $\widehat r$ & Stage 2 (s) & Variance (s) & Total (s) & Speedup\\
-\midrule
-\endhead
+"""
+open(f"{OUT}/tab_studyC_twostage.tex", "w").write(r"""\begin{longtable}{lrrlrrrrrr}
+\caption{Study C: two-stage rule by size criterion and tolerance (medians over 20 datasets). The timing runs reused the stage-one Hessian in the final sandwich, so their final variance consists of the scores on all $\widehat r$ draws (``Reused''). ``Recomputed'' adds a central-difference Hessian on all $\widehat r$ draws, at the cost per draw measured in the variance-timing runs: 0.10, 0.91 and 15.1 milliseconds for $D=1,2,3$. Speedups divide the warm-started full-data time by the total time, which includes preliminary fitting, score pass, probabilities, stage-one fit and sandwich, stage-two fit and final variance; Table~6 of the main article uses the recomputed version.}\label{tab:s-twostage}\\
+""" + _hdr + r"""\endfirsthead
+""" + _hdr + r"""\endhead
 """ + "\n".join(trow) + r"""
 \bottomrule
 \end{longtable}
@@ -270,25 +364,35 @@ ink, ink2, grid = "#0b0b0b", "#52514e", "#e1e0d9"
 plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.edgecolor": ink2, "axes.labelcolor": ink,
                      "xtick.color": ink2, "ytick.color": ink2, "axes.linewidth": 0.6})
 fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6), sharey=True)
-panels = [("Fixed $r$", lambda D: cg.loc[D].sp_point), ("Two-stage, $\\varepsilon=0.04$", lambda D: ts.loc[D].sp),
-          ("Six-fit path", lambda D: cg.loc[D].sp_path)]
+panels = [("Fixed $r$, estimates only", "fit"), ("Fixed $r$, with intervals", "int"),
+          ("Six-fit path, estimates only", "path")]
 Ns = np.array([1e5, 5e5, 1e6])
-for ax, (title, getter) in zip(axes, panels):
+for ax, (title, key) in zip(axes, panels):
+    ends = {}
     for D, col, mk in [(1, blue, "o"), (2, orange, "s"), (3, aqua, "^")]:
-        y = getter(D).reindex(Ns).values
+        y = QS[key].med.loc[D].reindex(Ns).values
         ax.plot(Ns, y, color=col, lw=2, marker=mk, ms=6, mec="white", mew=1.2, zorder=3)
-        dy = {1: -5, 2: 0, 3: 5}[D] if title.startswith("Six") else 0
-        ax.annotate(f"$D={D}$", (Ns[-1], y[-1]), xytext=(4, dy), textcoords="offset points", va="center",
-                    fontsize=8, color=ink)
+        ends[D] = np.log10(y[-1])
+    # direct labels at the right end, at least 0.14 decades apart
+    keys = sorted(ends, key=ends.get); pos = [ends[k] for k in keys]
+    for _ in range(50):
+        for i in range(1, len(pos)):
+            if pos[i] - pos[i - 1] < 0.14:
+                mid = (pos[i] + pos[i - 1]) / 2; pos[i - 1] = mid - 0.07; pos[i] = mid + 0.07
+    for k, yl in zip(keys, pos):
+        ax.annotate(f"$D={k}$", (Ns[-1], 10 ** ends[k]), xytext=(Ns[-1] * 1.18, 10 ** yl), textcoords="data",
+                    va="center", fontsize=8, color=ink)
     ax.axhline(1, color=ink2, lw=0.6, ls=(0, (3, 3)))
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xticks(Ns); ax.set_xticklabels(["$10^5$", "$5\\times10^5$", "$10^6$"])
-    ax.set_xlim(7e4, 2.2e6)
+    ax.minorticks_off()
+    ax.set_xlim(7e4, 2.9e6)
     ax.grid(True, which="major", color=grid, lw=0.5); ax.set_axisbelow(True)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
     ax.set_title(title, fontsize=9, color=ink); ax.set_xlabel("$N$")
 axes[0].set_ylabel("Speedup over full-data fit")
 axes[0].set_yticks([1, 2, 5, 10, 20, 50]); axes[0].set_yticklabels(["1", "2", "5", "10", "20", "50"])
+axes[0].set_ylim(0.9, 75)
 fig.tight_layout(w_pad=1.2)
 fig.savefig(f"{OUT}/fig_speedup.pdf"); fig.savefig(f"{OUT}/fig_speedup.png", dpi=160)
 
